@@ -28,13 +28,24 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Install dependencies
+        run: npm ci
+
+      - name: Bootstrap formatting and export the formatted source snapshot
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            echo '::warning::package-lock.json is not committed yet. Using npm install temporarily; generate and commit the lockfile to make installs reproducible.'
-            npm install --no-audit --no-fund
-          fi
+          npm run format
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs'
+          const paths = ['src/App.tsx', 'src/index.css', '.jscpd.json', 'eslint.config.mjs', 'tsconfig.json', 'e2e/app.spec.ts']
+          const files = Object.fromEntries(paths.map((path) => [path, readFileSync(path, 'utf8')]))
+          writeFileSync('/tmp/formatted-source-export.json', JSON.stringify(files))
+          NODE
+
+      - name: Upload one-time formatted source snapshot
+        uses: actions/upload-artifact@v6
+        with:
+          name: formatted-source-bootstrap
+          path: /tmp/formatted-source-export.json
+          retention-days: 1
 
       - name: Lint
         run: npm run lint
@@ -59,14 +70,6 @@ jobs:
 
       - name: Run browser acceptance tests
         run: npm run test:e2e
-
-      - name: Upload generated npm lockfile while bootstrapping
-        if: ${{ always() && hashFiles('package-lock.json') != '' }}
-        uses: actions/upload-artifact@v6
-        with:
-          name: package-lock-bootstrap
-          path: package-lock.json
-          retention-days: 1
 
       - name: Upload Playwright report
         if: ${{ always() }}
