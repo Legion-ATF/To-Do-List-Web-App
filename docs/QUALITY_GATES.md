@@ -39,7 +39,7 @@ Warnings from complexity, function length and parameter count are design prompts
 
 The `Quality checks` GitHub Actions workflow runs on every pull request targeting `main` and on pushes to `main`. The workflow performs lint, formatting, typecheck, unit/component tests, duplication detection, production build and Chromium browser tests.
 
-CI uses Node.js 26 LTS as declared in `.nvmrc`. It uses `npm ci` as soon as a committed `package-lock.json` exists. Until the first lockfile is committed, the workflow temporarily falls back to `npm install` and uploads the generated lockfile as a short-lived artifact so it can be added to the branch. Do not leave the project on the fallback: a committed lockfile is required for reproducible installs.
+CI uses Node.js 26 LTS as declared in `.nvmrc` and installs exclusively with `npm ci` against the committed `package-lock.json`. Keep the lockfile in sync with dependency changes; CI must not fall back to an unpinned `npm install`.
 
 ## What CI does not prove
 
