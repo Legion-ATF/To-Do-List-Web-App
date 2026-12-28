@@ -155,6 +155,14 @@ Tests should verify behaviour a person relies on, not implementation details.
 - Before a PR is ready, run the applicable checks: install from the lockfile, typecheck, lint, tests and production build. Add each check to CI as the relevant tooling is configured.
 - A feature is not complete because it works only on the contributor's machine. Verify the integrated application and, before release, the deployed public URL.
 
+### Automated enforcement
+
+- Configure ESLint with TypeScript-aware rules and the official React Hooks plugin's recommended rules. Treat lint failures as pull-request blockers.
+- Use one shared formatter configuration so contributors do not reformat one another's code. Run its check in CI.
+- Use Vitest and React Testing Library for unit/component tests, and Playwright for end-to-end browser workflows.
+- Add the lint, format, typecheck, test and production-build commands to CI. A check that exists only in a contributor's local notes is not a reliable project gate.
+- Do not disable a lint rule globally or add inline suppressions without a specific explanation and reviewer agreement.
+
 ## 11. Git and pull-request workflow
 
 - Do not commit directly to main. Work on a branch associated with an issue.
