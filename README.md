@@ -162,6 +162,7 @@ Before the app is considered submission-ready:
 - Lists and tasks are not yet wired to the database.
 - The Supabase migration is a starting schema and still requires review and security tests.
 - No production deployment or judge account has been created.
+- The npm lockfile has not yet been generated; it must be committed before release so CI can use `npm ci`.
 - Automated unit / browser tests and CI are not yet configured.
 
 See [GitHub Issues](https://github.com/Legion-ATF/To-Do-List-Web-App/issues) for current ownership and acceptance criteria.
