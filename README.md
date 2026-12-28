@@ -69,6 +69,20 @@ The initial schema and RLS policies are in `supabase/migrations/`. Review and te
 
 The frontend is intended for **Vercel**. Supabase provides managed Auth and PostgreSQL. The browser receives only the Supabase project URL and publishable key. The Supabase service-role key must never be put in frontend code, Vite environment variables prefixed with `VITE_`, or the Git repository.
 
+## Development quality gates
+
+Use Node.js 26 LTS (see `.nvmrc`). Install dependencies with `npm install` while bootstrapping the first lockfile; once `package-lock.json` is committed, use `npm ci` for clean, reproducible installs.
+
+Run the full verification sequence before opening a pull request:
+
+```bash
+npm run check:all
+```
+
+The sequence checks formatting, ESLint (including React Hooks and JSX accessibility), strict TypeScript types, Vitest/React Testing Library tests, source duplication (jscpd), the production build, and Playwright Chromium browser tests.
+
+See [Quality Gates](docs/QUALITY_GATES.md) for the meaning and limits of each check, including how DRY is measured and how SOLID is assessed through architecture rules and code review.
+
 ## Technology stack
 
 - React 19
