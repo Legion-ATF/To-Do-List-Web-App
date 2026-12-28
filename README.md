@@ -2,7 +2,7 @@
 
 A focused, responsive to-do list application with individual user accounts and private, server-persisted lists and tasks.
 
-> **Delivery status:** Initial project scaffold. Authentication screens, live data operations, deployment and automated browser tests are not implemented yet. See GitHub Issues for the work plan. Do not use this scaffold as evidence that the assignment requirements are already met.
+> **Delivery status:** Initial application scaffold. Authentication screens, live list/task operations, Supabase project configuration and public deployment are not implemented yet. The linting, formatting, unit/browser-test and CI foundations are being established. See GitHub Issues for ownership and implementation status.
 
 ## Product requirements
 
@@ -22,7 +22,7 @@ The application must be deployed on a public HTTPS URL and remain available for 
 
 The application uses a small **React single-page application + Supabase managed backend** architecture.
 
-```text
+~~~text
 ┌──────────────────────────────────────────────────────────────┐
 │                         User's browser                       │
 │                                                              │
@@ -41,7 +41,7 @@ The application uses a small **React single-page application + Supabase managed 
                                   ▲
                                   │ HTTPS
                            Vercel deployment
-```
+~~~
 
 ### Responsibilities and trust boundaries
 
@@ -56,32 +56,18 @@ The application uses a small **React single-page application + Supabase managed 
 
 ### Data ownership model
 
-- Each `todo_lists` row has an `owner_id` referencing `auth.users.id`.
-- Each `todo_items` row belongs to one list through `list_id`.
-- List policies allow access only where `owner_id = auth.uid()`.
-- Item policies allow access only when the parent list belongs to `auth.uid()`.
-- Item insert/update policies validate the destination parent list as well, so changing an item's `list_id` cannot move it into another user's list.
+- Each todo_lists row has an owner_id referencing auth.users.id.
+- Each todo_items row belongs to one list through list_id.
+- List policies allow access only where owner_id equals auth.uid().
+- Item policies allow access only when the parent list belongs to auth.uid().
+- Item insert/update policies validate the destination parent list as well, so changing an item's list_id cannot move it into another user's list.
 - Deleting a list cascades to its items.
 
-The initial schema and RLS policies are in `supabase/migrations/`. Review and test them before enabling production data access.
+The initial schema and RLS policies are in supabase/migrations/. Review and test them before enabling production data access.
 
 ### Deployment topology
 
-The frontend is intended for **Vercel**. Supabase provides managed Auth and PostgreSQL. The browser receives only the Supabase project URL and publishable key. The Supabase service-role key must never be put in frontend code, Vite environment variables prefixed with `VITE_`, or the Git repository.
-
-## Development quality gates
-
-Use Node.js 26 LTS (see `.nvmrc`) and install dependencies with `npm ci` for clean, reproducible installs.
-
-Run the full verification sequence before opening a pull request:
-
-```bash
-npm run check:all
-```
-
-The sequence checks formatting, ESLint (including React Hooks and JSX accessibility), strict TypeScript types, Vitest/React Testing Library tests, source duplication (jscpd), the production build, and Playwright Chromium browser tests.
-
-See [Quality Gates](docs/QUALITY_GATES.md) for the meaning and limits of each check, including how DRY is measured and how SOLID is assessed through architecture rules and code review.
+The frontend is intended for **Vercel**. Supabase provides managed Auth and PostgreSQL. The browser receives only the Supabase project URL and publishable key. The Supabase service-role key must never be put in frontend code, Vite environment variables prefixed with VITE_, or the Git repository.
 
 ## Technology stack
 
@@ -91,72 +77,97 @@ See [Quality Gates](docs/QUALITY_GATES.md) for the meaning and limits of each ch
 - Tailwind CSS
 - Supabase Auth, PostgreSQL and Row Level Security
 - Vercel hosting
-- Vitest / Playwright are planned for unit and browser-level verification.
+- Vitest / React Testing Library for unit and component tests
+- Playwright for browser acceptance tests
 
 ## Getting started
 
 ### Prerequisites
 
-- Node.js 22.12.0 or newer (Node.js 26 LTS is also supported)
+- Node.js 26 LTS (the version used by CI; see .nvmrc)
 - npm
-- A Supabase project for authenticated data features
 
 ### Install and run
 
-```bash
-npm install
+~~~bash
+npm ci
 cp .env.example .env.local
 npm run dev
-```
+~~~
 
 Open the local URL printed by Vite.
 
 ### Environment variables
 
-Set these values in `.env.local`:
+Set these values in .env.local:
 
-```dotenv
+~~~dotenv
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-```
+~~~
 
 The current scaffold can start without these values, but Supabase functionality will remain unavailable until the project is configured. Never use a Supabase service-role key in the browser.
 
 ### Database setup
 
-Apply the SQL migrations in `supabase/migrations/` to the intended Supabase project. Review the resulting policies and verify cross-user isolation with at least two independent accounts before using real data.
+Apply the SQL migrations in supabase/migrations/ to the intended Supabase project. Review the resulting policies and verify cross-user isolation with at least two independent accounts before using real data.
 
 ## Scripts
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Start the Vite development server. |
-| `npm run typecheck` | Run the TypeScript compiler without emitting files. |
-| `npm run build` | Type-check and create the production build in `dist/`. |
-| `npm run preview` | Preview the production build locally. |
+| npm run dev | Start the Vite development server. |
+| npm run lint | Run ESLint with TypeScript, React Hooks, JSX accessibility and architecture-boundary rules. |
+| npm run format | Apply the shared Prettier formatting rules to source and configuration files. |
+| npm run format:check | Check formatting without changing files. |
+| npm run typecheck | Run strict TypeScript checking without emitting files. |
+| npm run test | Run Vitest unit/component tests. |
+| npm run test:e2e | Run Playwright browser acceptance tests. |
+| npm run check:duplication | Check source-code duplication using the configured DRY threshold. |
+| npm run build | Type-check and create the production build in dist/. |
+| npm run check:all | Run the full local quality-gate sequence. |
+
+Run the full verification sequence before opening a pull request:
+
+~~~bash
+npm run check:all
+~~~
+
+GitHub Actions runs the same quality gates on pull requests targeting main and pushes to main. See [Quality Gates](docs/QUALITY_GATES.md) for the meaning and limits of each check, including how DRY is measured and how SOLID is assessed through architecture rules and code review.
 
 ## Repository structure
 
-```text
+~~~text
 .
-├── .env.example
-├── .gitignore
-├── index.html
-├── package.json
-├── README.md
+├── .github/
+│   ├── pull_request_template.md
+│   └── workflows/
+│       └── quality.yml
+├── docs/
+│   └── QUALITY_GATES.md
+├── e2e/
+│   └── app.spec.ts
 ├── src/
 │   ├── App.tsx
+│   ├── App.test.tsx
 │   ├── index.css
 │   ├── main.tsx
 │   ├── vite-env.d.ts
-│   └── lib/
-│       └── supabase.ts
+│   ├── lib/
+│   │   └── supabase.ts
+│   └── test/
+│       └── setup.ts
 ├── supabase/
 │   └── migrations/
 │       └── 0001_create_todo_tables.sql
+├── .nvmrc
+├── eslint.config.mjs
+├── package-lock.json
+├── package.json
+├── playwright.config.ts
 ├── tsconfig.json
 └── vite.config.ts
-```
+~~~
 
 ## Quality and security gates
 
@@ -170,13 +181,13 @@ Before the app is considered submission-ready:
 6. Seed a dedicated judge account with at least one list containing both open and completed tasks.
 7. Document any known issues and verify the public HTTPS URL immediately before submission.
 
-## Known limitations of the initial scaffold
+## Current implementation limitations
 
-- Authentication UI and route guards are not implemented.
+- Authentication UI and protected routes are not implemented.
 - Lists and tasks are not yet wired to the database.
 - The Supabase migration is a starting schema and still requires review and security tests.
-- No production deployment or judge account has been created.
-- The npm lockfile has not yet been generated; it must be committed before release so CI can use `npm ci`.
-- Automated unit / browser tests and CI are not yet configured.
+- No production Supabase project, Vercel deployment or judge account has been created.
+- Automated test infrastructure and CI are configured, but current tests cover only the initial scaffold; feature acceptance and cross-account security tests still need to be added as the application is implemented.
+- CI runs the quality workflow, but repository branch-protection requirements must be configured separately by a repository administrator.
 
 See [GitHub Issues](https://github.com/Legion-ATF/To-Do-List-Web-App/issues) for current ownership and acceptance criteria.
