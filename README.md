@@ -83,7 +83,7 @@ The frontend is intended for **Vercel**. Supabase provides managed Auth and Post
 
 ### Prerequisites
 
-- Node.js 26 LTS (or a Vite-supported Node.js release)
+- Node.js 22.12.0 or newer (Node.js 26 LTS is also supported)
 - npm
 - A Supabase project for authenticated data features
 
