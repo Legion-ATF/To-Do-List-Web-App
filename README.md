@@ -69,6 +69,10 @@ The initial schema and RLS policies are in `supabase/migrations/`. Review and te
 
 The frontend is intended for **Vercel**. Supabase provides managed Auth and PostgreSQL. The browser receives only the Supabase project URL and publishable key. The Supabase service-role key must never be put in frontend code, Vite environment variables prefixed with `VITE_`, or the Git repository.
 
+## Development standards
+
+All contributors must follow the [Development Guidelines](docs/DEVELOPMENT_GUIDELINES.md). They define the feature-based project structure, React and TypeScript conventions, data-access and security boundaries, mobile-first responsive design, accessibility baseline, testing expectations, and pull-request workflow.
+
 ## Technology stack
 
 - React 19
