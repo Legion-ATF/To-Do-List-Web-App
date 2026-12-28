@@ -71,7 +71,7 @@ The frontend is intended for **Vercel**. Supabase provides managed Auth and Post
 
 ## Development quality gates
 
-Use Node.js 26 LTS (see `.nvmrc`). Install dependencies with `npm install` while bootstrapping the first lockfile; once `package-lock.json` is committed, use `npm ci` for clean, reproducible installs.
+Use Node.js 26 LTS (see `.nvmrc`) and install dependencies with `npm ci` for clean, reproducible installs.
 
 Run the full verification sequence before opening a pull request:
 
