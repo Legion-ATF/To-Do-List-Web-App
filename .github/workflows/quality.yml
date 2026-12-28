@@ -61,7 +61,7 @@ jobs:
         run: npm run test:e2e
 
       - name: Upload generated npm lockfile while bootstrapping
-        if: ${{ hashFiles('package-lock.json') != '' }}
+        if: ${{ always() && hashFiles('package-lock.json') != '' }}
         uses: actions/upload-artifact@v6
         with:
           name: package-lock-bootstrap
@@ -69,7 +69,7 @@ jobs:
           retention-days: 1
 
       - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v6
         with:
           name: playwright-report
