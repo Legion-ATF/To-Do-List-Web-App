@@ -2,7 +2,7 @@
 
 A focused, responsive to-do list application with individual user accounts and private, server-persisted lists and tasks.
 
-> **Delivery status:** Initial application scaffold. Authentication screens, live list/task operations, Supabase project configuration and public deployment are not implemented yet. The linting, formatting, unit/browser-test and CI foundations are being established. See GitHub Issues for ownership and implementation status.
+> **Delivery status:** Initial application scaffold. Authentication screens, live list/task operations, Supabase project configuration and public deployment are not implemented yet. The linting, formatting, unit/browser-test and CI foundations are in place. See GitHub Issues for ownership and implementation status.
 
 ## Product requirements
 
@@ -56,18 +56,18 @@ The application uses a small **React single-page application + Supabase managed 
 
 ### Data ownership model
 
-- Each todo_lists row has an owner_id referencing auth.users.id.
-- Each todo_items row belongs to one list through list_id.
-- List policies allow access only where owner_id equals auth.uid().
-- Item policies allow access only when the parent list belongs to auth.uid().
-- Item insert/update policies validate the destination parent list as well, so changing an item's list_id cannot move it into another user's list.
+- Each `todo_lists` row has an `owner_id` referencing `auth.users.id`.
+- Each `todo_items` row belongs to one list through `list_id`.
+- List policies allow access only where `owner_id = auth.uid()`.
+- Item policies allow access only when the parent list belongs to `auth.uid()`.
+- Item insert/update policies validate the destination parent list as well, so changing an item's `list_id` cannot move it into another user's list.
 - Deleting a list cascades to its items.
 
-The initial schema and RLS policies are in supabase/migrations/. Review and test them before enabling production data access.
+The initial schema and RLS policies are in `supabase/migrations/`. Review and test them before enabling production data access.
 
 ### Deployment topology
 
-The frontend is intended for **Vercel**. Supabase provides managed Auth and PostgreSQL. The browser receives only the Supabase project URL and publishable key. The Supabase service-role key must never be put in frontend code, Vite environment variables prefixed with VITE_, or the Git repository.
+The frontend is intended for **Vercel**. Supabase provides managed Auth and PostgreSQL. The browser receives only the Supabase project URL and publishable key. The Supabase service-role key must never be put in frontend code, Vite environment variables prefixed with `VITE_`, or the Git repository.
 
 ## Technology stack
 
@@ -84,7 +84,7 @@ The frontend is intended for **Vercel**. Supabase provides managed Auth and Post
 
 ### Prerequisites
 
-- Node.js 26 LTS (the version used by CI; see .nvmrc)
+- Node.js 26 LTS (the version used by CI; see `.nvmrc`)
 - npm
 
 ### Install and run
@@ -99,7 +99,7 @@ Open the local URL printed by Vite.
 
 ### Environment variables
 
-Set these values in .env.local:
+Set these values in `.env.local`:
 
 ~~~dotenv
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
@@ -110,22 +110,94 @@ The current scaffold can start without these values, but Supabase functionality 
 
 ### Database setup
 
-Apply the SQL migrations in supabase/migrations/ to the intended Supabase project. Review the resulting policies and verify cross-user isolation with at least two independent accounts before using real data.
+Apply the SQL migrations in `supabase/migrations/` to the intended Supabase project. Review the resulting policies and verify cross-user isolation with at least two independent accounts before using real data.
+
+## Allowed project structure
+
+Use a **feature-first** structure as the application grows. The structure below defines the approved locations and responsibilities; it is a target layout, not a requirement to create empty folders in advance. Add each folder when the corresponding feature or responsibility is implemented.
+
+~~~text
+src/
+├── app/                         # Application composition, providers and route configuration
+├── features/                    # Product functionality, organised by feature
+│   ├── auth/
+│   │   ├── api/                  # Auth-specific integration, if needed
+│   │   ├── components/            # Sign-in, sign-up and auth UI
+│   │   ├── hooks/                 # Auth-specific hooks
+│   │   └── types.ts
+│   ├── lists/
+│   │   ├── api/                  # Typed list repository functions
+│   │   ├── components/            # List navigation, forms and list UI
+│   │   ├── hooks/
+│   │   └── types.ts
+│   └── items/
+│       ├── api/                  # Typed item repository functions
+│       ├── components/            # Task rows, editor and task UI
+│       ├── hooks/
+│       └── types.ts
+├── shared/
+│   ├── components/                # UI genuinely reused across features
+│   ├── hooks/                     # Hooks genuinely reused across features
+│   └── lib/                       # Pure helpers and cross-feature infrastructure
+├── lib/
+│   └── supabase.ts                # Configured Supabase client
+├── test/
+│   └── setup.ts                   # Shared Vitest setup
+├── App.tsx
+├── main.tsx
+├── index.css
+└── vite-env.d.ts
+
+e2e/
+└── app.spec.ts                    # Playwright browser-level tests
+
+supabase/
+└── migrations/                    # Versioned database schema and RLS changes
+
+.github/
+├── pull_request_template.md
+└── workflows/
+    └── quality.yml                # CI quality workflow
+
+docs/
+└── QUALITY_GATES.md               # Explanation of automated checks and their limits
+~~~
+
+### Folder ownership and dependency rules
+
+| Location | Allowed responsibility |
+|---|---|
+| `src/app/` | App composition, providers and route configuration. Keep feature logic out of this layer. |
+| `src/features/auth/`, `lists/`, `items/` | Feature-owned UI, hooks, types and API/repository functions. Keep each feature's implementation inside its own folder. |
+| `src/features/*/components/` | Render UI and call feature hooks. Components must not import the Supabase client or repositories directly. |
+| `src/features/*/api/` | Own typed data-access functions and Supabase queries for that feature. |
+| `src/shared/` | Reusable, feature-independent components, hooks and pure/shared infrastructure. Shared code must not import from `app/` or `features/`. |
+| `src/lib/supabase.ts` | Configure and export the Supabase client. Do not turn this into a general-purpose utility folder. |
+| `src/test/` and root `e2e/` | Shared Vitest setup and Playwright browser acceptance tests. |
+| `supabase/migrations/` | Version-controlled database schema, constraints, policies and related SQL changes. |
+
+A feature must not reach into another feature's private files. Shared code must remain independent of application composition and feature modules. Do not introduce catch-all folders such as `utils/`, `helpers/`, `common/` or `services/` without an agreed, concrete responsibility. Prefer direct imports; do not add barrel files by default.
+
+ESLint currently enforces an important subset of these boundaries: feature UI components cannot import feature API modules or the Supabase client directly, and shared modules cannot import app or feature modules. The remaining architectural rules are part of pull-request review.
 
 ## Scripts
 
 | Command | Purpose |
 |---|---|
-| npm run dev | Start the Vite development server. |
-| npm run lint | Run ESLint with TypeScript, React Hooks, JSX accessibility and architecture-boundary rules. |
-| npm run format | Apply the shared Prettier formatting rules to source and configuration files. |
-| npm run format:check | Check formatting without changing files. |
-| npm run typecheck | Run strict TypeScript checking without emitting files. |
-| npm run test | Run Vitest unit/component tests. |
-| npm run test:e2e | Run Playwright browser acceptance tests. |
-| npm run check:duplication | Check source-code duplication using the configured DRY threshold. |
-| npm run build | Type-check and create the production build in dist/. |
-| npm run check:all | Run the full local quality-gate sequence. |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Run strict TypeScript checking and create the production build in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+| `npm run lint` | Run ESLint, including TypeScript, React Hooks, accessibility and import-boundary rules. |
+| `npm run lint:fix` | Apply safe ESLint autofixes. Review the resulting diff. |
+| `npm run format` | Apply the shared Prettier formatting rules. |
+| `npm run format:check` | Check formatting without changing files. |
+| `npm run typecheck` | Run strict TypeScript checking without emitting files. |
+| `npm run test` | Run Vitest unit and component tests. |
+| `npm run test:watch` | Run Vitest in watch mode during development. |
+| `npm run test:e2e` | Run Playwright browser acceptance tests. |
+| `npm run test:e2e:ui` | Open the Playwright interactive test runner. |
+| `npm run check:duplication` | Scan application source for duplicated code using the configured DRY threshold. |
+| `npm run check:all` | Run the complete local quality-gate sequence. |
 
 Run the full verification sequence before opening a pull request:
 
@@ -133,41 +205,26 @@ Run the full verification sequence before opening a pull request:
 npm run check:all
 ~~~
 
-GitHub Actions runs the same quality gates on pull requests targeting main and pushes to main. See [Quality Gates](docs/QUALITY_GATES.md) for the meaning and limits of each check, including how DRY is measured and how SOLID is assessed through architecture rules and code review.
+## Continuous integration
 
-## Repository structure
+The **Quality checks** workflow is defined in `.github/workflows/quality.yml`. GitHub Actions runs it for:
 
-~~~text
-.
-├── .github/
-│   ├── pull_request_template.md
-│   └── workflows/
-│       └── quality.yml
-├── docs/
-│   └── QUALITY_GATES.md
-├── e2e/
-│   └── app.spec.ts
-├── src/
-│   ├── App.tsx
-│   ├── App.test.tsx
-│   ├── index.css
-│   ├── main.tsx
-│   ├── vite-env.d.ts
-│   ├── lib/
-│   │   └── supabase.ts
-│   └── test/
-│       └── setup.ts
-├── supabase/
-│   └── migrations/
-│       └── 0001_create_todo_tables.sql
-├── .nvmrc
-├── eslint.config.mjs
-├── package-lock.json
-├── package.json
-├── playwright.config.ts
-├── tsconfig.json
-└── vite.config.ts
-~~~
+- Every pull request targeting `main`.
+- Every push to `main`.
+
+The workflow uses the Node.js version declared in `.nvmrc` (Node.js 26 LTS) and installs from the committed lockfile using `npm ci`. It then runs these gates in sequence:
+
+1. ESLint with warnings treated as failures.
+2. Prettier formatting check.
+3. Strict TypeScript type-check.
+4. Vitest unit and component tests.
+5. jscpd duplication scan against `src/` (3% maximum duplicated-code threshold; minimum block size of 5 lines and 50 tokens).
+6. Production build.
+7. Playwright browser acceptance tests using Chromium.
+
+A Playwright report is uploaded as a short-lived workflow artifact when available. See [Quality Gates](docs/QUALITY_GATES.md) for what each check measures, how DRY and SOLID are assessed, and what CI cannot prove.
+
+**Important:** the workflow running successfully does not by itself make its checks mandatory merge requirements. A repository administrator must configure branch protection or a ruleset for `main` and select the appropriate required status check.
 
 ## Quality and security gates
 
