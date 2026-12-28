@@ -6,12 +6,12 @@ test('loads the application foundation page', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Make space for what matters.' }),
   ).toBeVisible()
-  await expect(
-    page.getByRole('heading', { name: 'Backend configuration' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Backend configuration' })).toBeVisible()
 })
 
-test('does not introduce horizontal overflow on a narrow mobile viewport', async ({ page }) => {
+test('does not introduce horizontal overflow on a narrow mobile viewport', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/')
 
