@@ -22,9 +22,8 @@ function App() {
             Make space for what matters.
           </h1>
           <p className="max-w-xl text-base leading-7 text-slate-600">
-            The application scaffold is in place. We are now building the
-            account, list and task workflows on top of a secure server-side data
-            model.
+            The application scaffold is in place. We are now building the account, list
+            and task workflows on top of a secure server-side data model.
           </p>
         </section>
 
@@ -53,10 +52,11 @@ function App() {
           </div>
           {!hasSupabaseConfig && (
             <p className="mt-4 text-sm leading-6 text-slate-600">
-              Copy <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.example</code>{' '}
-              to <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.local</code>{' '}
-              and add your Supabase project URL and publishable key. Never add a
-              service-role key to the frontend.
+              Copy{' '}
+              <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.example</code> to{' '}
+              <code className="rounded bg-stone-100 px-1.5 py-0.5">.env.local</code> and
+              add your Supabase project URL and publishable key. Never add a service-role
+              key to the frontend.
             </p>
           )}
         </section>
