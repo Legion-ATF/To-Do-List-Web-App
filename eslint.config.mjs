@@ -53,7 +53,8 @@ export default defineConfig([
           patterns: [
             {
               group: ['**/api/**'],
-              message: 'UI components must use feature hooks rather than importing data repositories directly.',
+              message:
+                'UI components must use feature hooks rather than importing data repositories directly.',
             },
             {
               group: ['**/lib/supabase'],
@@ -73,7 +74,8 @@ export default defineConfig([
           patterns: [
             {
               group: ['**/features/**', '**/app/**'],
-              message: 'Shared modules must not depend on application composition or feature modules.',
+              message:
+                'Shared modules must not depend on application composition or feature modules.',
             },
           ],
         },
