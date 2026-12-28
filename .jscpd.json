@@ -1,0 +1,17 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "threshold": 3,
+  "reporters": [
+    "console"
+  ],
+  "format": [
+    "javascript",
+    "typescript"
+  ],
+  "ignore": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/test/**"
+  ]
+}
