@@ -78,7 +78,10 @@ export function AuthFields({
 
       {isSignUp && (
         <div>
-          <label className="text-sm font-medium text-slate-800" htmlFor="confirm-password">
+          <label
+            className="text-sm font-medium text-slate-800"
+            htmlFor="confirm-password"
+          >
             Confirm password
           </label>
           <input
