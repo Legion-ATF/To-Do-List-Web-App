@@ -73,7 +73,7 @@ The migration revokes table privileges from `anon` and `public`, then grants SEL
 
 The RLS policies remain responsible for restricting which rows authenticated users can access.
 
-The timestamp trigger function uses an empty `search_path`, schema-qualified `pg_catalog.now()`, and has execution privileges revoked from `public`, `anon`, and `authenticated`.
+Migration `0002_harden_updated_at_function.sql` hardens the timestamp trigger function by setting an empty `search_path`, using the schema-qualified `pg_catalog.now()` function, and revoking direct execution privileges from `public`, `anon`, and `authenticated`.
 
 ## 4. Automated security tests
 
@@ -126,19 +126,24 @@ The local database test suite has passed all 23 assertions.
 
 This demonstrates the tested ownership and access restrictions at the PostgreSQL database level under simulated authenticated user contexts.
 
-The anonymous tests verify database table privileges. They do not independently exercise anonymous HTTP requests against the Supabase Data API.
+The pgTAP anonymous tests verify database table privileges. Separate local REST API tests also verified anonymous HTTP access attempts, as documented below.
 
 ## 6. Remaining verification
 
-Before production use, the following checks remain necessary:
+The following verification has been completed against the local Supabase development stack:
 
-1. Verify authenticated User A and User B requests through the Supabase Data API using separate access tokens.
-2. Verify anonymous HTTP requests cannot read or mutate either table.
-3. Verify the application does not expose the Supabase service-role key.
-4. Verify the migration and security tests against the intended isolated team or staging Supabase project before production deployment.
-5. Confirm that application-level authentication and data access use the authenticated user's session.
+- Authenticated User A and User B requests through the Data API, using separate access tokens.
+- Anonymous HTTP requests attempting to read and insert records.
+- Database-level ownership and access-control tests using pgTAP.
 
-A passing local SQL test suite is not, by itself, evidence that a production deployment has been secured.
+The following checks remain outstanding:
+
+1. Repeat the migration and security verification against the intended shared team or staging Supabase project.
+2. Verify the deployed application does not expose the Supabase service-role key.
+3. Confirm that application-level authentication and data-access operations consistently use the authenticated user's session.
+4. Perform final security verification against the intended production deployment before release.
+
+Local verification results do not establish that the shared team, staging, or production environments have been secured.
 
 ## 7. Security principle
 
