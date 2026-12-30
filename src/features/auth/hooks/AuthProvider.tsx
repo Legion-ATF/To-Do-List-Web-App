@@ -19,17 +19,12 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthContextValue['user']>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(Boolean(supabase))
 
   useEffect(() => {
     let isMounted = true
 
-    if (!supabase) {
-      setIsLoading(false)
-      return () => {
-        isMounted = false
-      }
-    }
+    if (!supabase) return
 
     const {
       data: { subscription },
