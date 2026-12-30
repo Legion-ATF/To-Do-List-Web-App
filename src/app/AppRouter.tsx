@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { navigate, RouteLink, usePathname } from './navigation'
 import { AuthForm } from '../features/auth/components/AuthForm'
 import {
-  AuthLoadingScreen,
   ProtectedRoute,
   PublicOnlyRoute,
 } from '../features/auth/components/ProtectedRoute'
