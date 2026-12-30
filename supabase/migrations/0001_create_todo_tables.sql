@@ -33,13 +33,16 @@ create index if not exists todo_items_list_position_idx
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql
-set search_path = public
+set search_path = ''
 as $$
 begin
-  new.updated_at = now();
+  new.updated_at = pg_catalog.now();
   return new;
 end;
 $$;
+
+revoke execute on function public.set_updated_at()
+from public, anon, authenticated;
 
 drop trigger if exists set_todo_lists_updated_at on public.todo_lists;
 create trigger set_todo_lists_updated_at
