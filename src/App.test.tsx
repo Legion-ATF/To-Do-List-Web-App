@@ -9,6 +9,8 @@ describe('App authentication entry point', () => {
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
     expect(screen.getByLabelText('Email address')).toBeVisible()
     expect(screen.getByLabelText('Password')).toBeVisible()
-    expect(screen.getByRole('status')).toHaveTextContent('Authentication is not configured yet')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Authentication is not configured yet',
+    )
   })
 })
