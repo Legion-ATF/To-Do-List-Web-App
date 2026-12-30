@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test(
-  'renders the sign-in experience and backend setup guidance',
-  async ({ page }) => {
+test('renders the sign-in experience and backend setup guidance', async ({ page }) => {
     await page.goto('/')
 
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
