@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { AuthForm } from '../components/AuthForm'
 import { AppRouter } from '../../../app/AppRouter'
+import { AuthForm } from '../components/AuthForm'
 import { AuthProvider, useAuth } from './AuthProvider'
 
 const mocks = vi.hoisted(() => ({
@@ -41,9 +41,18 @@ describe('AuthProvider and email/password forms', () => {
     mocks.onAuthStateChange.mockReturnValue({
       data: { subscription: { unsubscribe: vi.fn() } },
     })
-    mocks.signInWithPassword.mockResolvedValue({ data: { user: null, session: null }, error: null })
+    mocks.signInWithPassword.mockResolvedValue({
+      data: { user: null, session: null },
+      error: null,
+    })
     mocks.signUp.mockResolvedValue({
-      data: { user: { id: 'user-1', identities: [{ identity_id: 'identity-1' }] }, session: null },
+      data: {
+        user: {
+          id: 'user-1',
+          identities: [{ identity_id: 'identity-1' }],
+        },
+        session: null,
+      },
       error: null,
     })
     mocks.signOut.mockResolvedValue({ error: null })
@@ -117,7 +126,9 @@ describe('AuthProvider and email/password forms', () => {
     await user.type(screen.getByLabelText('Confirm password'), 'different-pass')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Your passwords do not match.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your passwords do not match.',
+    )
     expect(mocks.signUp).not.toHaveBeenCalled()
   })
 })
