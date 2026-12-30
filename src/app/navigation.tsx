@@ -36,7 +36,7 @@ type RouteLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   to: string
 }
 
-export function RouteLink({ to, onClick, ...props }: RouteLinkProps) {
+export function RouteLink({ to, onClick, children, ...props }: RouteLinkProps) {
   function handleClick(event: MouseEvent<HTMLAnchorElement>) {
     onClick?.(event)
     if (
@@ -54,5 +54,9 @@ export function RouteLink({ to, onClick, ...props }: RouteLinkProps) {
     navigate(to)
   }
 
-  return <a href={to} onClick={handleClick} {...props} />
+  return (
+    <a href={to} {...props} onClick={handleClick}>
+      {children}
+    </a>
+  )
 }
