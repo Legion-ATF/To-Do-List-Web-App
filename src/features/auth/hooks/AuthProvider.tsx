@@ -8,7 +8,7 @@ import {
 } from 'react'
 import type { PropsWithChildren } from 'react'
 import { supabase } from '../../../lib/supabase'
-import { getFriendlyAuthError } from '../utils/authErrors'
+import { getFriendlyAuthError } from '../authErrors'
 import type {
   AuthActionResult,
   AuthContextValue,
