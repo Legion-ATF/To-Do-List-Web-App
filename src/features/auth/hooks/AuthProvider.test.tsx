@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthForm } from '../components/AuthForm'
 import { AuthProvider, useAuth } from './AuthProvider'
@@ -24,7 +25,7 @@ function AuthStateText() {
   return <p>{user?.email ?? 'Signed out'}</p>
 }
 
-function renderWithAuth(children: React.ReactNode) {
+function renderWithAuth(children: ReactNode) {
   return render(<AuthProvider>{children}</AuthProvider>)
 }
 
