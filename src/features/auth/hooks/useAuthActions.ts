@@ -5,14 +5,13 @@ import { supabase } from '../../../lib/supabase'
 import { getFriendlyAuthError } from '../authErrors'
 import type { AuthActionResult, SignUpResult } from '../types'
 
-export function useAuthActions(
-  setUser: Dispatch<SetStateAction<User | null>>,
-) {
+export function useAuthActions(setUser: Dispatch<SetStateAction<User | null>>) {
   const signIn = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {
       if (!supabase) {
         return {
-          error: 'Authentication is not configured. Add the Supabase URL and publishable key.',
+          error:
+            'Authentication is not configured. Add the Supabase URL and publishable key.',
         }
       }
 
@@ -30,7 +29,8 @@ export function useAuthActions(
     async (email: string, password: string): Promise<SignUpResult> => {
       if (!supabase) {
         return {
-          error: 'Authentication is not configured. Add the Supabase URL and publishable key.',
+          error:
+            'Authentication is not configured. Add the Supabase URL and publishable key.',
           confirmationRequired: false,
         }
       }
