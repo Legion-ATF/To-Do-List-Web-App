@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { navigate, RouteLink } from '../../../app/navigation'
 import { useAuth } from '../hooks/AuthProvider'
+import { AuthFields } from './AuthFields'
 
 type AuthMode = 'login' | 'signup'
 
@@ -9,11 +10,22 @@ interface AuthFormProps {
   mode: AuthMode
 }
 
-const inputClassName =
-  'mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/15 disabled:cursor-not-allowed disabled:bg-stone-100'
-
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+function AuthBrand() {
+  return (
+    <header className="mb-8 flex items-center justify-center gap-3">
+      <span
+        aria-hidden="true"
+        className="grid size-10 place-items-center rounded-xl bg-emerald-950 text-lg font-semibold text-white"
+      >
+        ✓
+      </span>
+      <span className="text-sm font-semibold tracking-[0.16em]">TO-DO LIST</span>
+    </header>
+  )
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
@@ -81,16 +93,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-stone-50 px-5 py-12 text-slate-900 sm:px-8">
       <div className="w-full max-w-md">
-        <header className="mb-8 flex items-center justify-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-10 place-items-center rounded-xl bg-emerald-950 text-lg font-semibold text-white"
-          >
-            ✓
-          </span>
-          <span className="text-sm font-semibold tracking-[0.16em]">TO-DO LIST</span>
-        </header>
-
+        <AuthBrand />
         <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
             Your personal workspace
@@ -135,64 +138,16 @@ export function AuthForm({ mode }: AuthFormProps) {
           )}
 
           <form className="mt-6 space-y-5" onSubmit={(event) => void handleSubmit(event)}>
-            <fieldset className="space-y-5" disabled={!isConfigured || isSubmitting}>
-              <div>
-                <label className="text-sm font-medium text-slate-800" htmlFor="email">
-                  Email address
-                </label>
-                <input
-                  autoComplete="email"
-                  className={inputClassName}
-                  id="email"
-                  name="email"
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  required
-                  type="email"
-                  value={email}
-                />
-              </div>
-
-              <div>
-                <label className="text-sm font-medium text-slate-800" htmlFor="password">
-                  Password
-                </label>
-                <input
-                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                  className={inputClassName}
-                  id="password"
-                  name="password"
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Enter your password"
-                  required
-                  type="password"
-                  value={password}
-                />
-              </div>
-
-              {isSignUp && (
-                <div>
-                  <label
-                    className="text-sm font-medium text-slate-800"
-                    htmlFor="confirm-password"
-                  >
-                    Confirm password
-                  </label>
-                  <input
-                    autoComplete="new-password"
-                    className={inputClassName}
-                    id="confirm-password"
-                    name="confirm-password"
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                    placeholder="Enter your password again"
-                    required
-                    type="password"
-                    value={confirmPassword}
-                  />
-                </div>
-              )}
-            </fieldset>
-
+            <AuthFields
+              confirmPassword={confirmPassword}
+              disabled={!isConfigured || isSubmitting}
+              email={email}
+              mode={mode}
+              onConfirmPasswordChange={setConfirmPassword}
+              onEmailChange={setEmail}
+              onPasswordChange={setPassword}
+              password={password}
+            />
             <button
               className="flex w-full items-center justify-center rounded-xl bg-emerald-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={!isConfigured || isSubmitting}
