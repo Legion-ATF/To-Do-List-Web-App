@@ -82,6 +82,24 @@ describe('AuthProvider and email/password forms', () => {
     expect(window.location.pathname).toBe('/login')
   })
 
+  it('signs in and navigates to the protected workspace', async () => {
+    const user = userEvent.setup()
+    mocks.signInWithPassword.mockResolvedValue({
+      data: {
+        user: { id: 'user-1', email: 'brian@example.com' },
+        session: { access_token: 'test-token' },
+      },
+      error: null,
+    })
+
+    renderWithAuth(<AuthForm mode="login" />)
+    await user.type(screen.getByLabelText('Email address'), 'brian@example.com')
+    await user.type(screen.getByLabelText('Password'), 'secure-pass')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(window.location.pathname).toBe('/app')
+  })
+
   it('shows a useful message for invalid login credentials', async () => {
     const user = userEvent.setup()
     mocks.signInWithPassword.mockResolvedValue({
@@ -97,6 +115,25 @@ describe('AuthProvider and email/password forms', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The email or password is incorrect.',
     )
+  })
+
+  it('signs out and returns the user to the sign-in page', async () => {
+    const user = userEvent.setup()
+    mocks.getSession.mockResolvedValue({
+      data: {
+        session: {
+          user: { id: 'user-1', email: 'brian@example.com' },
+        },
+      },
+      error: null,
+    })
+
+    renderWithAuth(<AppRouter />)
+    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible()
+    expect(mocks.signOut).toHaveBeenCalledOnce()
+    expect(window.location.pathname).toBe('/login')
   })
 
   it('asks a new user to confirm their email when Supabase returns no session', async () => {
