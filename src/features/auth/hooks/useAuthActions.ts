@@ -46,7 +46,8 @@ export function useAuthActions(setUser: Dispatch<SetStateAction<User | null>>) {
 
         if (data.user?.identities?.length === 0) {
           return {
-            error: 'An account with this email may already exist. Try signing in instead.',
+            error:
+              'An account with this email may already exist. Try signing in instead.',
             confirmationRequired: false,
           }
         }
