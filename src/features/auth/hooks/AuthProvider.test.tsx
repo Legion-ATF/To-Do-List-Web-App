@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthForm } from '../components/AuthForm'
+import { AppRouter } from '../../../app/AppRouter'
 import { AuthProvider, useAuth } from './AuthProvider'
 
 const mocks = vi.hoisted(() => ({
@@ -30,6 +31,10 @@ function renderWithAuth(children: ReactNode) {
 }
 
 describe('AuthProvider and email/password forms', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/')
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.getSession.mockResolvedValue({ data: { session: null }, error: null })
@@ -57,6 +62,15 @@ describe('AuthProvider and email/password forms', () => {
     renderWithAuth(<AuthStateText />)
 
     expect(await screen.findByText('brian@example.com')).toBeVisible()
+  })
+
+  it('redirects signed-out visitors away from the protected workspace', async () => {
+    window.history.replaceState(null, '', '/app')
+
+    renderWithAuth(<AppRouter />)
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible()
+    expect(window.location.pathname).toBe('/login')
   })
 
   it('shows a useful message for invalid login credentials', async () => {
