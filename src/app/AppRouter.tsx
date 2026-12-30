@@ -41,7 +41,9 @@ function WorkspacePage() {
             <span className="text-sm font-semibold tracking-[0.16em]">TO-DO LIST</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="max-w-48 truncate text-sm text-slate-600">{user?.email}</span>
+            <span className="max-w-48 truncate text-sm text-slate-600">
+              {user?.email}
+            </span>
             <button
               className="rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-50"
               disabled={isSigningOut}
@@ -62,8 +64,12 @@ function WorkspacePage() {
           </p>
         )}
 
-        <section className="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+        <section
+          className="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm sm:p-10"
+        >
+          <p
+            className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800"
+          >
             Signed in
           </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight">Your workspace</h1>
@@ -79,7 +85,9 @@ function WorkspacePage() {
 
 function NotFoundPage() {
   return (
-    <main className="grid min-h-screen place-items-center bg-stone-50 px-5 text-center text-slate-900">
+    <main
+      className="grid min-h-screen place-items-center bg-stone-50 px-5 text-center text-slate-900"
+    >
       <div>
         <h1 className="text-2xl font-semibold">Page not found</h1>
         <p className="mt-2 text-sm text-slate-600">
