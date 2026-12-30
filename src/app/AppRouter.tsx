@@ -54,7 +54,10 @@ function WorkspacePage() {
         </header>
 
         {error && (
-          <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800" role="alert">
+          <p
+            className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+            role="alert"
+          >
             {error}
           </p>
         )}
@@ -79,7 +82,9 @@ function NotFoundPage() {
     <main className="grid min-h-screen place-items-center bg-stone-50 px-5 text-center text-slate-900">
       <div>
         <h1 className="text-2xl font-semibold">Page not found</h1>
-        <p className="mt-2 text-sm text-slate-600">That page is not part of this application.</p>
+        <p className="mt-2 text-sm text-slate-600">
+          That page is not part of this application.
+        </p>
         <RouteLink
           className="mt-5 inline-block font-semibold text-emerald-900 underline underline-offset-4"
           to="/login"
