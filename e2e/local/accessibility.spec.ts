@@ -21,7 +21,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     await signUp(page)
     await createList(page, 'Audit')
-    await page.getByLabel('Due date (optional)').fill('2020-01-01')
+    await page.getByRole('button', { name: /Add a due date/ }).click()
+    await page.getByLabel('Due date').fill('2020-01-01')
     await addTask(page, 'Overdue task')
     await addTask(page, 'Finished task')
     await page.getByRole('checkbox', { name: /Finished task/ }).click()
