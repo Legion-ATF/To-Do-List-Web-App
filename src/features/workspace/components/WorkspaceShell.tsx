@@ -106,11 +106,8 @@ export function WorkspaceShell({
   return (
     <div className="app-shell" data-workspace-shell>
       <WorkspaceHeader
-        isMobileNavOpen={false}
         isSigningOut={isSigningOut}
         onSignOut={() => void signOut()}
-        onToggleMobileNav={() => {}}
-        sidebarId="workspace-lists"
         userEmail={userEmail}
       />
 
