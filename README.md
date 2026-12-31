@@ -2,7 +2,7 @@
 
 A focused, responsive to-do list application with individual user accounts and private, server-persisted lists and tasks.
 
-> **Delivery status (31 December 2026):** Email/password authentication, protected routes, the PostgreSQL schema/RLS foundation, typed list/item repositories, CI quality gates, Vercel SPA fallback/deployment instructions, and the acceptance test matrix are merged. The repository-backed workspace/list UI and task workflows are being integrated in [PR #14](https://github.com/Legion-ATF/To-Do-List-Web-App/pull/14) and [PR #15](https://github.com/Legion-ATF/To-Do-List-Web-App/pull/15). The shared Supabase project checks, public Vercel deployment, judge account, and live acceptance run are still outstanding. See GitHub Issues for current status.
+> **Implementation status (31 December 2026):** The application code is merged: email/password authentication, protected routes, PostgreSQL schema/RLS, typed list/item repositories, responsive workspace and list management, task CRUD, CI quality gates, Vercel SPA routing, deployment instructions, and the acceptance test matrix. The remaining release gates are environment-level: verify the shared Supabase project, connect and configure the team's Vercel deployment, execute the two-account and deployed acceptance plan, and seed/verify the judge account. See [GitHub Issues](https://github.com/Legion-ATF/To-Do-List-Web-App/issues) for the evidence and owner of each remaining gate.
 
 ## Product requirements
 
@@ -110,7 +110,7 @@ VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
 ~~~
 
-The current scaffold can start without these values, but Supabase functionality will remain unavailable until the project is configured. Never use a Supabase service-role key in the browser.
+The Vite application can start without these values, but authentication and database operations remain unavailable until they are configured for the target environment. Never use a Supabase service-role key in the browser.
 
 ### Database setup
 
@@ -244,12 +244,12 @@ Before the app is considered submission-ready:
 
 ## Current implementation and release limitations
 
-- Email/password authentication, session restoration, and protected `/app` routing are implemented.
-- The schema and RLS foundation and typed list/item repository functions are merged. Local CI pgTAP/RLS tests pass; the shared Team Legion Supabase project's live two-user/API verification is still required.
-- The repository-backed workspace and task-management slices are in PRs #14 and #15. Their route-level tests use repository-contract mocks; verify real Supabase persistence and cross-account isolation on Preview before declaring those acceptance criteria complete.
-- Vercel SPA routing and deployment instructions are merged. The authorized Vercel project, Preview/Production environment variables, Supabase Auth redirect allow-list, and public HTTPS deployment are not yet verified.
-- The acceptance matrix is merged in `docs/ACCEPTANCE_TEST_PLAN.md`; the live two-account and deployed-environment execution has not yet been completed.
-- A dedicated judge account and seeded sample data have not yet been created. Do not commit judge credentials or Supabase secrets.
+- Email/password authentication, session restoration, protected `/app` routing, repository-backed list CRUD, task CRUD, and open-task-count refresh are implemented and merged.
+- The schema, RLS policies, typed repositories and 23-assertion local pgTAP suite are merged. Local CI proves the tested policy behaviour in a local PostgreSQL/Supabase stack; it does not establish the current state of the shared Team Legion Supabase project.
+- The route-level application tests use repository-contract mocks. They prove the UI-to-repository flow and test state transitions, but they do not prove live PostgREST persistence or two-account isolation.
+- Vercel SPA fallback and deployment instructions are merged. The team's Vercel project, Preview/Production environment variables, Supabase Auth redirect allow-list, and public HTTPS URL have not yet been verified.
+- The acceptance matrix is in `docs/ACCEPTANCE_TEST_PLAN.md`. Its two-account, responsive, live API and deployed-environment scenarios still need execution and evidence.
+- A dedicated judge account and seeded sample data have not yet been created. Do not commit judge credentials, access tokens or Supabase service-role secrets.
 - Automated quality gates run on pull requests and pushes to `main`. Repository branch-protection/ruleset requirements still need administrator configuration; CI running does not itself enforce mandatory checks.
 
-See [GitHub Issues](https://github.com/Legion-ATF/To-Do-List-Web-App/issues) for current ownership and acceptance criteria.
+The remaining gates require access to the team's shared Supabase and Vercel accounts. See [GitHub Issues](https://github.com/Legion-ATF/To-Do-List-Web-App/issues) for the exact verification steps and current status.

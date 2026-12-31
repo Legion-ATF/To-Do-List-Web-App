@@ -22,7 +22,7 @@ function getWorkspaceEmptyStateCopy(
       return {
         title: 'Your workspace is ready',
         description:
-          'Your authenticated session is active. Personal lists and tasks will appear here once the typed Supabase data layer (Issue #3) is integrated.',
+          'Your session is active, but list storage is not configured for this environment. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY, then reload the application.',
       }
     case 'loading':
       return {
@@ -81,8 +81,8 @@ export function WorkspaceEmptyState({
         </div>
 
         <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
-          Tasks for this list will appear here once task management (Issue #5) is
-          connected.
+          This list is selected. Use the task panel to add, edit, complete, reopen or
+          remove its tasks.
         </p>
       </section>
     )
