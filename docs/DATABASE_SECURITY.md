@@ -42,7 +42,15 @@ Deleting a list cascades to its associated items.
 
 ## 3. Row Level Security policies
 
-RLS is enabled on both tables.
+RLS is enabled on `todo_lists`, `todo_items` and `todo_list_members`. The ownership rules below are extended by list sharing.
+
+### Shared lists (migration `0005`)
+
+- Only the owner can share a list, through `share_todo_list()`. Clients cannot insert membership rows.
+- Members can read the list and add, edit and delete its items.
+- Members cannot rename, delete or re-share the list, or move items out of it.
+- Owners can remove members, and members can leave.
+- `supabase/tests/sharing_test.sql` covers these rules.
 
 ### List ownership
 
