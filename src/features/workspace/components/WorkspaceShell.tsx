@@ -44,6 +44,18 @@ function useSignOut(onSignOut: WorkspaceShellProps['onSignOut']) {
   return { isSigningOut, signOutError, signOut }
 }
 
+function useSharingDialog(onOpen: () => void) {
+  const [sharingList, setSharingList] = useState<WorkspaceListItem | null>(null)
+  // Stable so the dialog does not reset focus on unrelated renders.
+  const closeSharing = useCallback(() => setSharingList(null), [])
+  const requestSharing = (list: WorkspaceListItem) => {
+    onOpen()
+    setSharingList(list)
+  }
+
+  return { sharingList, requestSharing, closeSharing }
+}
+
 function WorkspaceAlerts({
   signOutError,
   statusNotice,
@@ -139,17 +151,10 @@ export function WorkspaceShell({
   const [renamingList, setRenamingList] = useState<WorkspaceListItem | null>(null)
   const [deletingList, setDeletingList] = useState<WorkspaceListItem | null>(null)
 
-  const [sharingList, setSharingList] = useState<WorkspaceListItem | null>(null)
-  const closeSharing = useCallback(() => setSharingList(null), [])
-
-  const requestSharing = (list: WorkspaceListItem) => {
-    setIsMobileNavOpen(false)
-    setSharingList(list)
-  }
-
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
   const canCreate = Boolean(onCreateList) && listsStatus !== 'unavailable'
   const closeMobileNav = useCallback(() => setIsMobileNavOpen(false), [])
+  const { sharingList, requestSharing, closeSharing } = useSharingDialog(closeMobileNav)
 
   return (
     <div
