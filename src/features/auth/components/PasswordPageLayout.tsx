@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react'
 import { RouteLink } from '../../../app/navigation'
+import { ThemeToggle } from '../../../shared/components/ThemeToggle'
 
 export const passwordInputClassName =
   'mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm text-slate-900 focus:border-emerald-800 disabled:bg-stone-100'
@@ -19,7 +20,8 @@ export function PasswordPageLayout({
   children,
 }: PasswordPageLayoutProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-50 px-5 py-12 text-slate-900">
+    <main className="relative flex min-h-screen items-center justify-center bg-stone-50 px-5 py-12 text-slate-900">
+      <ThemeToggle className="absolute right-4 top-4" />
       <section className="w-full max-w-md space-y-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {error && (
