@@ -1,6 +1,6 @@
 import { Menu, X } from 'lucide-react'
 import { BrandMark } from '../../auth/components/AuthBrand'
-import { ThemeToggle } from '../../../shared/components/ThemeToggle'
+import { ThemeMenu } from '../../../shared/components/ThemeMenu'
 import { AccountMenu } from './AccountMenu'
 
 interface WorkspaceHeaderProps {
@@ -51,7 +51,7 @@ export function WorkspaceHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
-          <ThemeToggle />
+          <ThemeMenu />
           <AccountMenu
             isSigningOut={isSigningOut}
             onSignOut={onSignOut}

@@ -51,6 +51,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('alert')).toBeVisible()
     await expectNoViolations(page)
 
+    await page.getByRole('button', { name: 'Theme: System' }).click()
+    await expectNoViolations(page)
+    await page.keyboard.press('Escape')
+
     await signUp(page)
     await createList(page, 'Audit')
     await expectNoViolations(page)
