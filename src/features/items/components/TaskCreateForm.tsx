@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskText } from '../validation'
@@ -13,28 +13,24 @@ interface TaskCreateFormProps {
   onSuccessNotice: (message: string) => void
 }
 
-export function TaskCreateForm({
-  disabled = false,
-  onCreateTask,
-  onSuccessNotice,
-}: TaskCreateFormProps) {
+export function TaskCreateForm({ disabled = false, onCreateTask, onSuccessNotice }: TaskCreateFormProps) {
   const inputId = useId()
   const errorId = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
   const [dueDate, setDueDate] = useState('')
+  const [showDueDate, setShowDueDate] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting || disabled) return
-
     const validation = validateTaskText(text)
     if (validation.error) {
       setError(validation.error)
       return
     }
-
     setError(null)
     setIsSubmitting(true)
     try {
@@ -45,7 +41,9 @@ export function TaskCreateForm({
       }
       setText('')
       setDueDate('')
+      setShowDueDate(false)
       onSuccessNotice('Task added.')
+      requestAnimationFrame(() => inputRef.current?.focus())
     } catch {
       setError('Unable to add task. Please try again.')
     } finally {
@@ -54,10 +52,8 @@ export function TaskCreateForm({
   }
 
   return (
-    <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
-      <label className="task-create-label" htmlFor={inputId}>
-        Add a task
-      </label>
+    <form className="task-create-form" noValidate onSubmit={(event) => void handleSubmit(event)}>
+      <label className="task-create-label" htmlFor={inputId}>Add a task</label>
       <div className="task-create-row">
         <input
           aria-describedby={error ? errorId : undefined}
@@ -71,28 +67,30 @@ export function TaskCreateForm({
             if (error) setError(null)
           }}
           placeholder="What needs to be done?"
+          ref={inputRef}
           type="text"
           value={text}
         />
-        <button
-          className="task-create-submit"
-          disabled={disabled || isSubmitting}
-          type="submit"
-        >
+        <button className="task-create-submit" disabled={disabled || isSubmitting} type="submit">
           {isSubmitting ? 'Adding task…' : 'Add task'}
         </button>
       </div>
-      <DueDateField
+      <button
+        aria-controls={`${inputId}-due-date`}
+        aria-expanded={showDueDate || Boolean(dueDate)}
+        className="task-due-date-toggle"
         disabled={disabled || isSubmitting}
-        label="Due date (optional)"
-        onChange={setDueDate}
-        value={dueDate}
-      />
-      {error && (
-        <p className={taskCreateErrorClassName} id={errorId} role="alert">
-          {error}
-        </p>
+        onClick={() => setShowDueDate((visible) => !visible)}
+        type="button"
+      >
+        {showDueDate || dueDate ? '− Hide due date' : '+ Add a due date (optional)'}
+      </button>
+      {(showDueDate || Boolean(dueDate)) && (
+        <div className="task-due-date-panel" id={`${inputId}-due-date`}>
+          <DueDateField disabled={disabled || isSubmitting} label="Due date" onChange={setDueDate} value={dueDate} />
+        </div>
       )}
+      {error && <p className={taskCreateErrorClassName} id={errorId} role="alert">{error}</p>}
     </form>
   )
 }
