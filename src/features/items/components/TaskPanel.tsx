@@ -99,13 +99,13 @@ export function TaskPanel({
   }
 
   return (
-    <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs sm:p-8">
+    <section className="task-panel">
       <TaskPanelHeader
         listName={listName}
         openTaskCountLabel={openTaskCountLabel(openItemCount)}
       />
 
-      <div className="mt-5 space-y-5">
+      <div className="task-panel-body">
         {canCreateTask && onCreateTask && (
           <TaskCreateForm
             disabled={status === 'loading'}

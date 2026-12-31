@@ -17,9 +17,6 @@ interface TaskSearchSortControlsProps {
   onSortChange: (sort: TaskSort) => void
 }
 
-const fieldClassName =
-  'min-h-9 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-sm text-slate-900'
-
 export function TaskSearchSortControls({
   query,
   sort,
@@ -32,13 +29,13 @@ export function TaskSearchSortControls({
   const searchRef = useRef<HTMLInputElement>(null)
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 gap-2">
+    <div className="task-search-sort">
+      <div className="task-search-wrap">
         <label className="sr-only" htmlFor={searchId}>
           Search tasks
         </label>
         <input
-          className={`min-w-0 flex-1 ${fieldClassName}`}
+          className="task-search-input"
           id={searchId}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Search tasks"
@@ -48,7 +45,7 @@ export function TaskSearchSortControls({
         />
         {query && (
           <button
-            className={`text-xs font-semibold hover:bg-stone-100 ${fieldClassName}`}
+            className="task-control-input text-xs font-semibold hover:bg-stone-100"
             onClick={() => {
               onQueryChange('')
               searchRef.current?.focus()
@@ -59,12 +56,12 @@ export function TaskSearchSortControls({
           </button>
         )}
       </div>
-      <div className="flex items-center gap-2">
-        <label className="text-xs font-medium text-slate-700" htmlFor={sortId}>
+      <div className="task-sort-wrap">
+        <label className="task-sort-label" htmlFor={sortId}>
           Sort by
         </label>
         <select
-          className={fieldClassName}
+          className="task-sort-select"
           id={sortId}
           onChange={(event) => onSortChange(event.target.value as TaskSort)}
           value={sort}

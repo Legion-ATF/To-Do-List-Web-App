@@ -19,14 +19,14 @@ export function WorkspaceHeader({
   onSignOut,
 }: WorkspaceHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
+    <header className="app-topbar">
       <a
         className="sr-only rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-10"
         href="#main-content"
       >
         Skip to tasks
       </a>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 app-header-inner">
         <div className="flex min-w-0 items-center gap-3">
           <button
             aria-controls={sidebarId}
@@ -34,25 +34,20 @@ export function WorkspaceHeader({
             aria-label={
               isMobileNavOpen ? 'Close lists navigation' : 'Open lists navigation'
             }
-            className="grid size-10 shrink-0 place-items-center rounded-xl border border-stone-300 bg-white text-slate-700 hover:bg-stone-100 md:hidden"
+            className="app-mobile-nav-toggle md:hidden"
             onClick={onToggleMobileNav}
             type="button"
           >
-            <span aria-hidden="true" className="text-base font-semibold">
-              {isMobileNavOpen ? '✕' : '☰'}
+            <span aria-hidden="true" className="text-lg leading-none">
+              {isMobileNavOpen ? '×' : '☰'}
             </span>
           </button>
 
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-950 text-base font-semibold text-white"
-            >
+          <div className="app-brand">
+            <span aria-hidden="true" className="app-brand-mark">
               ✓
             </span>
-            <span className="truncate text-sm font-semibold tracking-[0.16em] text-slate-900">
-              TO-DO LIST
-            </span>
+            <span className="app-brand-name">TO-DO LIST</span>
           </div>
         </div>
 

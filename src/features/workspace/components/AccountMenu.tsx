@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
+const accountMenuLabelClassName =
+  'text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500'
+
 interface AccountMenuProps {
   userEmail: string
   isSigningOut: boolean
@@ -49,19 +52,18 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
         aria-expanded={isMenuOpen}
         aria-haspopup="menu"
         aria-label="Account menu"
-        className="flex min-h-10 max-w-56 items-center gap-2.5 rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-stone-100"
+        className="account-menu-trigger"
         onClick={() => setIsMenuOpen((open) => !open)}
         ref={menuButtonRef}
         type="button"
       >
-        <span
-          aria-hidden="true"
-          className="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-900 text-xs font-semibold text-white"
-        >
+        <span aria-hidden="true" className="account-avatar">
           {displayInitial}
         </span>
-        <span className="hidden truncate sm:inline">{userEmail || 'Account'}</span>
-        <span aria-hidden="true" className="text-xs text-slate-500">
+        <span className="hidden max-w-44 truncate sm:inline">
+          {userEmail || 'Account'}
+        </span>
+        <span aria-hidden="true" className="text-[10px] text-slate-500">
           ▾
         </span>
       </button>
@@ -69,21 +71,17 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
       {isMenuOpen && (
         <div
           aria-label="Account options"
-          className="absolute right-0 mt-2 w-64 rounded-2xl border border-stone-200 bg-white p-2 shadow-lg"
+          className="account-menu-popover"
           id={menuId}
           role="menu"
         >
-          <div className="border-b border-stone-100 px-3 py-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Signed in as
-            </p>
-            <p className="mt-0.5 truncate text-sm font-medium text-slate-900">
-              {userEmail || 'Authenticated user'}
-            </p>
+          <div className="account-menu-meta">
+            <p className={accountMenuLabelClassName}>Signed in as</p>
+            <p className="account-menu-email mt-1">{userEmail || 'Authenticated user'}</p>
           </div>
           <div className="pt-1.5">
             <button
-              className="flex min-h-10 w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-800 hover:bg-stone-100 disabled:opacity-50"
+              className="account-menu-item disabled:opacity-50"
               disabled={isSigningOut}
               onClick={() => {
                 setIsMenuOpen(false)
@@ -92,7 +90,7 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
               role="menuitem"
               type="button"
             >
-              <span>{isSigningOut ? 'Signing out…' : 'Sign out'}</span>
+              {isSigningOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
         </div>
