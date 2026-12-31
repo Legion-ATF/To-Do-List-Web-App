@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../hooks/AuthProvider'
-import {
-  PasswordPageLayout,
-  passwordButtonClassName,
-  passwordInputClassName,
-} from './PasswordPageLayout'
+import { PasswordPageLayout } from './PasswordPageLayout'
 
 export function ForgotPasswordPage() {
   const { requestPasswordReset, isConfigured } = useAuth()
@@ -31,12 +27,12 @@ export function ForgotPasswordPage() {
 
   return (
     <PasswordPageLayout error={error} notice={notice} title="Reset your password">
-      <form className="space-y-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
-        <label className="block text-sm font-medium text-slate-800">
+      <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+        <label className="field-label">
           Email address
           <input
             autoComplete="email"
-            className={passwordInputClassName}
+            className="field"
             disabled={!isConfigured || isSubmitting}
             onChange={(event) => setEmail(event.target.value)}
             type="email"
@@ -44,7 +40,7 @@ export function ForgotPasswordPage() {
           />
         </label>
         <button
-          className={passwordButtonClassName}
+          className="btn btn-primary"
           disabled={!isConfigured || isSubmitting}
           type="submit"
         >

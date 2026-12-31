@@ -1,7 +1,5 @@
+import { ChevronDown, LogOut } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
-
-const accountMenuLabelClassName =
-  'text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500'
 
 interface AccountMenuProps {
   userEmail: string
@@ -52,7 +50,7 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
         aria-expanded={isMenuOpen}
         aria-haspopup="menu"
         aria-label="Account menu"
-        className="account-menu-trigger"
+        className="account-trigger"
         onClick={() => setIsMenuOpen((open) => !open)}
         ref={menuButtonRef}
         type="button"
@@ -60,12 +58,10 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
         <span aria-hidden="true" className="account-avatar">
           {displayInitial}
         </span>
-        <span className="hidden max-w-44 truncate sm:inline">
+        <span className="hidden max-w-48 truncate sm:inline">
           {userEmail || 'Account'}
         </span>
-        <span aria-hidden="true" className="text-[10px] text-slate-500">
-          ▾
-        </span>
+        <ChevronDown aria-hidden="true" className="text-muted" size={16} />
       </button>
 
       {isMenuOpen && (
@@ -76,23 +72,22 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
           role="menu"
         >
           <div className="account-menu-meta">
-            <p className={accountMenuLabelClassName}>Signed in as</p>
-            <p className="account-menu-email mt-1">{userEmail || 'Authenticated user'}</p>
+            <p className="text-muted text-xs">Signed in as</p>
+            <p className="font-semibold">{userEmail || 'Authenticated user'}</p>
           </div>
-          <div className="pt-1.5">
-            <button
-              className="account-menu-item disabled:opacity-50"
-              disabled={isSigningOut}
-              onClick={() => {
-                setIsMenuOpen(false)
-                onSignOut()
-              }}
-              role="menuitem"
-              type="button"
-            >
-              {isSigningOut ? 'Signing out…' : 'Sign out'}
-            </button>
-          </div>
+          <button
+            className="account-menu-item btn btn-quiet"
+            disabled={isSigningOut}
+            onClick={() => {
+              setIsMenuOpen(false)
+              onSignOut()
+            }}
+            role="menuitem"
+            type="button"
+          >
+            <LogOut aria-hidden="true" size={16} />
+            {isSigningOut ? 'Signing out…' : 'Sign out'}
+          </button>
         </div>
       )}
     </div>

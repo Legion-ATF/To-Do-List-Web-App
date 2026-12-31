@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../hooks/AuthProvider'
-import {
-  PasswordPageLayout,
-  passwordButtonClassName,
-  passwordInputClassName,
-} from './PasswordPageLayout'
+import { PasswordPageLayout } from './PasswordPageLayout'
 import { AuthLoadingScreen } from './ProtectedRoute'
 
 /** The emailed link signs the user in; without that session there is nothing to reset. */
@@ -41,7 +37,7 @@ export function ResetPasswordPage() {
         notice={null}
         title="Choose a new password"
       >
-        <a className="block text-center text-sm underline" href="/forgot-password">
+        <a className="btn btn-primary" href="/forgot-password">
           Request a new link
         </a>
       </PasswordPageLayout>
@@ -51,36 +47,32 @@ export function ResetPasswordPage() {
   return (
     <PasswordPageLayout error={error} notice={notice} title="Choose a new password">
       {notice ? (
-        <a className={`block text-center ${passwordButtonClassName}`} href="/app">
+        <a className="btn btn-primary" href="/app">
           Go to your lists
         </a>
       ) : (
-        <form className="space-y-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
-          <label className="block text-sm font-medium text-slate-800">
+        <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+          <label className="field-label">
             New password
             <input
               autoComplete="new-password"
-              className={passwordInputClassName}
+              className="field"
               onChange={(event) => setPassword(event.target.value)}
               type="password"
               value={password}
             />
           </label>
-          <label className="block text-sm font-medium text-slate-800">
+          <label className="field-label">
             Confirm new password
             <input
               autoComplete="new-password"
-              className={passwordInputClassName}
+              className="field"
               onChange={(event) => setConfirmation(event.target.value)}
               type="password"
               value={confirmation}
             />
           </label>
-          <button
-            className={passwordButtonClassName}
-            disabled={isSubmitting}
-            type="submit"
-          >
+          <button className="btn btn-primary" disabled={isSubmitting} type="submit">
             {isSubmitting ? 'Please wait…' : 'Update password'}
           </button>
         </form>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ModalDialog } from '../../../shared/components/ModalDialog'
+import { Notice } from '../../../shared/components/Notice'
 import type { TaskMutationResult } from '../types'
 
 interface ClearCompletedTasksDialogProps {
@@ -46,23 +47,20 @@ export function ClearCompletedTasksDialog({
       title="Clear completed tasks?"
     >
       <div className="space-y-4">
-        <p className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-sm text-rose-950">
+        <p className="text-sm">
           Permanently delete all {completedCount} completed{' '}
           {completedCount === 1 ? 'task' : 'tasks'} in this list?
         </p>
 
         {error && (
-          <p
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-            role="alert"
-          >
+          <Notice role="alert" tone="danger">
             {error}
-          </p>
+          </Notice>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <div className="dialog-actions">
           <button
-            className="min-h-10 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+            className="btn btn-secondary"
             disabled={isClearing}
             onClick={onClose}
             type="button"
@@ -70,7 +68,7 @@ export function ClearCompletedTasksDialog({
             Cancel
           </button>
           <button
-            className="min-h-10 rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+            className="btn btn-danger"
             disabled={isClearing || completedCount === 0}
             onClick={() => void handleConfirm()}
             type="button"

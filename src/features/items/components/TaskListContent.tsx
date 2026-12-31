@@ -1,3 +1,5 @@
+import { ListChecks, SearchX } from 'lucide-react'
+import { Notice } from '../../../shared/components/Notice'
 import type { TaskActions, TaskItem, TaskListStatus } from '../types'
 import { TaskRow } from './TaskRow'
 import { useTaskReorder } from '../hooks/useTaskReorder'
@@ -42,40 +44,41 @@ export function TaskListContent({
 
   if (status === 'loading') {
     return (
-      <div aria-live="polite" className="space-y-2.5" role="status">
-        <p className="text-sm text-slate-600">Loading tasks…</p>
-        <div className="h-14 animate-pulse rounded-2xl bg-stone-100" />
-        <div className="h-14 animate-pulse rounded-2xl bg-stone-100" />
+      <div aria-live="polite" className="task-section space-y-4" role="status">
+        <p className="text-muted text-sm">Loading tasks…</p>
+        {['w-3/5', 'w-2/5', 'w-1/2'].map((width) => (
+          <div className="flex items-center gap-3" key={width}>
+            <div className="skeleton size-6" />
+            <div className={`skeleton h-4 ${width}`} />
+          </div>
+        ))}
       </div>
     )
   }
 
   if (status === 'error') {
     return (
-      <div
-        className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
-        role="alert"
-      >
-        <p className="font-semibold">Unable to load tasks</p>
-        <p className="mt-1 text-rose-800">
-          {errorMessage ?? 'Please check your connection and try again.'}
-        </p>
-        {onRetryTasks && (
-          <button
-            className="mt-3 min-h-9 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
-            onClick={onRetryTasks}
-            type="button"
-          >
-            Try again
-          </button>
-        )}
+      <div className="task-section">
+        <Notice role="alert" tone="danger">
+          <p className="font-bold">Unable to load tasks</p>
+          <p>{errorMessage ?? 'Please check your connection and try again.'}</p>
+          {onRetryTasks && (
+            <button
+              className="btn btn-secondary mt-2"
+              onClick={onRetryTasks}
+              type="button"
+            >
+              Try again
+            </button>
+          )}
+        </Notice>
       </div>
     )
   }
 
   if (status === 'unavailable') {
     return (
-      <p className="text-sm leading-6 text-slate-600">
+      <p className="task-section text-muted text-sm">
         Tasks for this list will appear here once the typed Supabase data layer (Issue #3)
         is integrated.
       </p>
@@ -84,24 +87,20 @@ export function TaskListContent({
 
   if (!hasTasks) {
     return (
-      <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center">
-        <p className="text-sm font-medium text-slate-800">No tasks in this list yet</p>
-        <p className="mt-1 text-xs text-slate-600">
-          Use the form above to add your first task.
-        </p>
+      <div className="sheet-empty">
+        <ListChecks aria-hidden="true" size={32} />
+        <p className="sheet-empty-title">No tasks in this list yet</p>
+        <p>Use the form above to add your first task.</p>
       </div>
     )
   }
 
   if (tasks.length === 0) {
     return (
-      <p
-        aria-live="polite"
-        className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center text-sm text-slate-600"
-        role="status"
-      >
-        {emptyMessage}
-      </p>
+      <div aria-live="polite" className="sheet-empty" role="status">
+        <SearchX aria-hidden="true" size={32} />
+        <p>{emptyMessage}</p>
+      </div>
     )
   }
 

@@ -1,22 +1,11 @@
+import { CalendarClock, CalendarDays, CircleAlert } from 'lucide-react'
 import { formatDueDate, getDueStatus, type DueStatus } from '../dueDate'
 
-const styles: Record<DueStatus, { label: string; icon: string; className: string }> = {
-  overdue: {
-    label: 'Overdue',
-    icon: '!',
-    className: 'border-rose-300 bg-rose-50 text-rose-800',
-  },
-  today: {
-    label: 'Due today',
-    icon: '●',
-    className: 'border-amber-300 bg-amber-50 text-amber-900',
-  },
-  upcoming: {
-    label: 'Due',
-    icon: '○',
-    className: 'border-stone-300 bg-white text-slate-700',
-  },
-}
+const styles = {
+  overdue: { label: 'Overdue', Icon: CircleAlert },
+  today: { label: 'Due today', Icon: CalendarClock },
+  upcoming: { label: 'Due', Icon: CalendarDays },
+} satisfies Record<DueStatus, { label: string; Icon: typeof CircleAlert }>
 
 interface TaskDueBadgeProps {
   dueDate: string
@@ -25,13 +14,12 @@ interface TaskDueBadgeProps {
 
 export function TaskDueBadge({ dueDate, isDone }: TaskDueBadgeProps) {
   // A finished task is never highlighted as overdue.
-  const { label, icon, className } = styles[isDone ? 'upcoming' : getDueStatus(dueDate)]
+  const status = isDone ? 'upcoming' : getDueStatus(dueDate)
+  const { label, Icon } = styles[status]
 
   return (
-    <span
-      className={`mr-1.5 mt-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${className}`}
-    >
-      <span aria-hidden="true">{icon}</span>
+    <span className={`task-due task-due--${status}`}>
+      <Icon aria-hidden="true" size={14} />
       {label} <time dateTime={dueDate}>{formatDueDate(dueDate)}</time>
     </span>
   )

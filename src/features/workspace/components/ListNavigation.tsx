@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import { Notice } from '../../../shared/components/Notice'
 import type { WorkspaceListItem, WorkspaceListsStatus } from '../types'
 import { ListItemRow } from './ListItemRow'
 
@@ -24,10 +26,10 @@ interface ListNavigationFeedbackProps {
 
 function LoadingLists() {
   return (
-    <div aria-live="polite" className="space-y-2 py-2" role="status">
-      <p className="text-sm text-slate-600">Loading lists…</p>
-      <div className="h-10 animate-pulse rounded-xl bg-stone-200/70" />
-      <div className="h-10 animate-pulse rounded-xl bg-stone-200/70" />
+    <div aria-live="polite" className="space-y-2 px-2.5" role="status">
+      <p className="text-muted text-sm">Loading lists…</p>
+      <div className="skeleton h-9" />
+      <div className="skeleton h-9" />
     </div>
   )
 }
@@ -37,32 +39,23 @@ function ListLoadError({
   onRetry,
 }: Pick<ListNavigationFeedbackProps, 'errorMessage' | 'onRetry'>) {
   return (
-    <div
-      className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900"
-      role="alert"
-    >
-      <p className="font-semibold">Unable to load lists</p>
-      <p className="mt-1 text-rose-800">
-        {errorMessage ?? 'Please check your connection and try again.'}
-      </p>
+    <Notice role="alert" tone="danger">
+      <p className="font-bold">Unable to load lists</p>
+      <p>{errorMessage ?? 'Please check your connection and try again.'}</p>
       {onRetry && (
-        <button
-          className="mt-3 min-h-9 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
-          onClick={onRetry}
-          type="button"
-        >
+        <button className="btn btn-secondary mt-2" onClick={onRetry} type="button">
           Try again
         </button>
       )}
-    </div>
+    </Notice>
   )
 }
 
 function UnavailableLists() {
   return (
-    <div className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 text-sm text-slate-700">
-      <p className="font-semibold text-slate-900">List storage not connected</p>
-      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+    <div className="text-muted px-2.5 text-sm">
+      <p className="text-text font-semibold">List storage not connected</p>
+      <p className="mt-1">
         Typed list repositories (Issue #3) are not wired yet. List creation and syncing
         will become active once connected.
       </p>
@@ -75,14 +68,12 @@ function EmptyLists({
   onCreateRequest,
 }: Pick<ListNavigationProps, 'canCreate' | 'onCreateRequest'>) {
   return (
-    <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50/70 p-4 text-center">
-      <p className="text-sm font-medium text-slate-800">No lists created yet</p>
-      <p className="mt-1 text-xs text-slate-600">
-        Create your first list to organize your tasks.
-      </p>
+    <div className="text-muted px-2.5 text-sm">
+      <p className="text-text font-semibold">No lists created yet</p>
+      <p className="mt-1">Create your first list to organize your tasks.</p>
       {canCreate && (
         <button
-          className="mt-3 min-h-9 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-stone-100"
+          className="btn btn-secondary mt-3"
           onClick={onCreateRequest}
           type="button"
         >
@@ -139,14 +130,12 @@ export function ListNavigation({
         <h2 className="workspace-nav-title">Your lists</h2>
         <button
           aria-label="+ New list"
-          className="workspace-new-list-button"
+          className="btn btn-secondary"
           disabled={!canCreate}
           onClick={onCreateRequest}
           type="button"
         >
-          <span aria-hidden="true" className="text-base leading-none">
-            +
-          </span>
+          <Plus aria-hidden="true" size={16} />
           New list
         </button>
       </div>
@@ -161,7 +150,7 @@ export function ListNavigation({
         (lists.length === 0 ? (
           <EmptyLists canCreate={canCreate} onCreateRequest={onCreateRequest} />
         ) : (
-          <ul aria-label="Your lists" className="space-y-1.5">
+          <ul aria-label="Your lists" className="workspace-list">
             {lists.map((list) => (
               <ListItemRow key={list.id} list={list} {...rowProps(list.id)} />
             ))}

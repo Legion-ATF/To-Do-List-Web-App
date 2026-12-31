@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { PropsWithChildren } from 'react'
 
@@ -99,7 +100,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
     <>
       <aside
         aria-label="Workspace lists"
-        className="workspace-sidebar workspace-sidebar--desktop hidden w-72 shrink-0 border-r p-4 md:block"
+        className="workspace-sidebar workspace-sidebar--desktop"
       >
         {children}
       </aside>
@@ -108,7 +109,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
         <div className="fixed inset-0 z-40 flex md:hidden" ref={drawerOverlayRef}>
           <button
             aria-label="Close lists navigation"
-            className="fixed inset-0 bg-slate-950/45 backdrop-blur-sm"
+            className="scrim"
             onClick={onCloseMobile}
             tabIndex={-1}
             type="button"
@@ -122,17 +123,14 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
             role="dialog"
             tabIndex={-1}
           >
-            <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
-                Your workspace
-              </span>
+            <div className="drawer-bar">
               <button
                 aria-label="Close lists navigation"
-                className="app-icon-button"
+                className="icon-btn"
                 onClick={onCloseMobile}
                 type="button"
               >
-                <span aria-hidden="true">×</span>
+                <X aria-hidden="true" size={22} />
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>

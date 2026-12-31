@@ -1,3 +1,4 @@
+import { ArrowUpDown, X } from 'lucide-react'
 import { useId, useRef } from 'react'
 import type { TaskSort } from '../types'
 
@@ -35,7 +36,7 @@ export function TaskSearchSortControls({
           Search tasks
         </label>
         <input
-          className="task-search-input"
+          className="field field--compact"
           id={searchId}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Search tasks"
@@ -45,23 +46,25 @@ export function TaskSearchSortControls({
         />
         {query && (
           <button
-            className="task-control-input text-xs font-semibold hover:bg-stone-100"
+            aria-label="Clear search"
+            className="icon-btn"
             onClick={() => {
               onQueryChange('')
               searchRef.current?.focus()
             }}
             type="button"
           >
-            Clear search
+            <X aria-hidden="true" size={18} />
           </button>
         )}
       </div>
       <div className="task-sort-wrap">
-        <label className="task-sort-label" htmlFor={sortId}>
+        <ArrowUpDown aria-hidden="true" size={16} />
+        <label className="sr-only" htmlFor={sortId}>
           Sort by
         </label>
         <select
-          className="task-sort-select"
+          className="field field--compact"
           id={sortId}
           onChange={(event) => onSortChange(event.target.value as TaskSort)}
           value={sort}

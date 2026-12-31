@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import type { PropsWithChildren, RefObject } from 'react'
 
@@ -128,13 +129,10 @@ export function ModalDialog({
   if (!isOpen) return null
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      ref={overlayRef}
-    >
+    <div className="dialog-layer" ref={overlayRef}>
       <button
         aria-label={`Close ${title}`}
-        className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]"
+        className="scrim"
         disabled={isDismissDisabled}
         onClick={onClose}
         tabIndex={-1}
@@ -144,30 +142,30 @@ export function ModalDialog({
         aria-describedby={description ? descriptionId : undefined}
         aria-labelledby={titleId}
         aria-modal="true"
-        className="relative z-10 w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl"
+        className="dialog-panel"
         ref={panelRef}
         role="dialog"
         tabIndex={-1}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-slate-900" id={titleId}>
+            <h2 className="text-lg font-bold break-words" id={titleId}>
               {title}
             </h2>
             {description && (
-              <p className="mt-1 text-sm text-slate-600" id={descriptionId}>
+              <p className="text-muted mt-1 text-sm" id={descriptionId}>
                 {description}
               </p>
             )}
           </div>
           <button
             aria-label={`Close ${title}`}
-            className="grid size-9 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-stone-100 hover:text-slate-800 disabled:opacity-50"
+            className="icon-btn -mt-2 -mr-2"
             disabled={isDismissDisabled}
             onClick={onClose}
             type="button"
           >
-            <span aria-hidden="true">✕</span>
+            <X aria-hidden="true" size={20} />
           </button>
         </div>
         <div className="mt-5">{children}</div>

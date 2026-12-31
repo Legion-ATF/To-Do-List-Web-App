@@ -7,7 +7,7 @@ export function AuthLoadingScreen() {
   return (
     <main
       aria-live="polite"
-      className="grid min-h-screen place-items-center bg-stone-50 px-5 text-sm text-slate-600"
+      className="text-muted grid min-h-screen place-items-center px-5 text-sm"
     >
       Restoring your session…
     </main>

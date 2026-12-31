@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ModalDialog } from '../../../shared/components/ModalDialog'
+import { Notice } from '../../../shared/components/Notice'
 import { useListSharing } from '../hooks/useListSharing'
 import type { WorkspaceListItem } from '../types'
 
@@ -12,11 +13,6 @@ interface ListSharingDialogProps {
 }
 
 type Sharing = ReturnType<typeof useListSharing>
-
-const primaryButton =
-  'min-h-10 rounded-xl bg-emerald-950 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50'
-const dangerButton =
-  'min-h-9 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50'
 
 function OwnerSharing({ sharing }: { sharing: Sharing }) {
   const inputId = useId()
@@ -30,36 +26,41 @@ function OwnerSharing({ sharing }: { sharing: Sharing }) {
   return (
     <div className="space-y-4">
       <form className="space-y-2" onSubmit={(e) => void handleSubmit(e)}>
-        <label className="block text-sm font-medium text-slate-800" htmlFor={inputId}>
+        <label className="field-label" htmlFor={inputId}>
           Email of the person to add
         </label>
         <div className="flex gap-2">
           <input
-            className="min-h-10 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 text-sm text-slate-900"
+            className="field flex-1"
             id={inputId}
             onChange={(event) => setEmail(event.target.value)}
             required
             type="email"
             value={email}
           />
-          <button className={primaryButton} disabled={sharing.isBusy} type="submit">
+          <button
+            className="btn btn-primary min-h-11"
+            disabled={sharing.isBusy}
+            type="submit"
+          >
             Share
           </button>
         </div>
       </form>
 
       {sharing.members.length === 0 ? (
-        <p className="text-sm text-slate-600">Only you can see this list.</p>
+        <p className="text-muted text-sm">Only you can see this list.</p>
       ) : (
-        <ul aria-label="People with access" className="space-y-2">
+        <ul aria-label="People with access" className="divide-rule divide-y">
           {sharing.members.map((member) => (
-            <li className="flex items-center justify-between gap-2" key={member.userId}>
-              <span className="min-w-0 break-all text-sm text-slate-800">
-                {member.email}
-              </span>
+            <li
+              className="flex items-center justify-between gap-2 py-1.5"
+              key={member.userId}
+            >
+              <span className="min-w-0 text-sm break-all">{member.email}</span>
               <button
                 aria-label={`Remove ${member.email}`}
-                className={dangerButton}
+                className="btn btn-quiet-danger"
                 disabled={sharing.isBusy}
                 onClick={() => void sharing.remove(member)}
                 type="button"
@@ -103,7 +104,7 @@ export function ListSharingDialog({
           <OwnerSharing sharing={sharing} />
         ) : (
           <button
-            className={dangerButton}
+            className="btn btn-danger"
             disabled={sharing.isBusy}
             onClick={() => void handleLeave()}
             type="button"
@@ -112,14 +113,14 @@ export function ListSharingDialog({
           </button>
         )}
         {sharing.error && (
-          <p className="text-sm text-rose-800" role="alert">
+          <Notice role="alert" tone="danger">
             {sharing.error}
-          </p>
+          </Notice>
         )}
         {sharing.notice && (
-          <p className="text-sm text-emerald-900" role="status">
+          <Notice role="status" tone="success">
             {sharing.notice}
-          </p>
+          </Notice>
         )}
       </div>
     </ModalDialog>

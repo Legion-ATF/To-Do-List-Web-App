@@ -1,0 +1,162 @@
+/* Header, workspace frame, sidebar and the sheet every view sits on. */
+@layer components {
+  .app-topbar {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 10;
+    opacity: 0;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    opacity: 1;
+    transform: none;
+  }
+
+  .app-header-inner {
+    display: flex;
+    height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 16px 0 8px;
+  }
+
+  .app-brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .app-brand-mark {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+
+  /* The text stays "TO-DO LIST" for assistive tech and tests; it is shown in
+     sentence case. */
+  .app-brand-name {
+    display: block;
+    overflow: hidden;
+    font-size: var(--text-base);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+
+  .app-brand-name::first-letter {
+    text-transform: uppercase;
+  }
+
+  .workspace-frame {
+    display: grid;
+    min-height: calc(100vh - 60px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-main {
+    min-width: 0;
+    padding: 20px 12px 40px;
+  }
+
+  .workspace-content {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .workspace-alerts {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .workspace-alerts .notice--success {
+    background: transparent;
+    padding: 0 4px;
+  }
+
+  .workspace-alerts:empty {
+    display: none;
+  }
+
+  .sheet {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+
+  .sheet-empty {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .sheet-empty > svg {
+    margin-bottom: 6px;
+  }
+
+  .sheet-empty-title {
+    color: var(--text);
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+
+  .workspace-sidebar {
+    min-width: 0;
+    background: var(--canvas);
+  }
+
+  .workspace-sidebar--desktop {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .app-header-inner {
+      padding: 0 24px;
+    }
+
+    .app-mobile-nav-toggle {
+      display: none;
+    }
+
+    .workspace-frame {
+      grid-template-columns: 272px minmax(0, 1fr);
+    }
+
+    .workspace-sidebar--desktop {
+      position: sticky;
+      top: 60px;
+      display: block;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+      border-right: 1px solid var(--rule);
+      padding: 24px 12px;
+    }
+
+    .workspace-main {
+      padding: 36px 32px 64px;
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Notice } from '../../../shared/components/Notice'
 import type { TaskActions, TaskFilter, TaskItem, TaskListStatus } from '../types'
 import { TaskFilterControls } from './TaskFilterControls'
 import { TaskPanelDialogs } from './TaskPanelDialogs'
@@ -23,26 +24,21 @@ function TaskStatusAlerts({
   error: string | null
   notice: string | null
 }) {
+  if (!error && !notice) return null
+
   return (
-    <>
+    <div className="task-status task-section space-y-2 py-2.5!">
       {error && (
-        <p
-          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
-          role="alert"
-        >
+        <Notice role="alert" tone="danger">
           {error}
-        </p>
+        </Notice>
       )}
       {notice && (
-        <p
-          aria-live="polite"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900"
-          role="status"
-        >
+        <Notice aria-live="polite" role="status" tone="success">
           {notice}
-        </p>
+        </Notice>
       )}
-    </>
+    </div>
   )
 }
 
@@ -62,6 +58,52 @@ function emptyViewMessage(filter: TaskFilter, query: string) {
 function openTaskCountLabel(count: number | null) {
   if (count === null) return 'Open task count unavailable'
   return `${count} open ${count === 1 ? 'task' : 'tasks'}`
+}
+
+function TaskToolbar({
+  view,
+  canReorderList,
+}: {
+  view: ReturnType<typeof useTaskView>
+  canReorderList: boolean
+}) {
+  return (
+    <>
+      <div className="task-toolbar">
+        <TaskFilterControls filter={view.filter} onFilterChange={view.setFilter} />
+        <TaskSearchSortControls
+          onQueryChange={view.setQuery}
+          onSortChange={view.setSort}
+          query={view.query}
+          resultCount={view.visibleTasks.length}
+          sort={view.sort}
+        />
+      </div>
+      {canReorderList && !view.canReorder && (
+        <p className="text-muted px-5 py-2 text-xs">
+          To reorder, show All tasks, sort by My order and clear the search.
+        </p>
+      )}
+    </>
+  )
+}
+
+function ClearCompletedFooter({
+  count,
+  onClearRequest,
+}: {
+  count: number
+  onClearRequest: () => void
+}) {
+  if (count === 0) return null
+
+  return (
+    <div className="task-footer">
+      <button className="btn btn-quiet-danger" onClick={onClearRequest} type="button">
+        Clear completed ({count})
+      </button>
+    </div>
+  )
 }
 
 export function TaskPanel({
@@ -105,7 +147,7 @@ export function TaskPanel({
         openTaskCountLabel={openTaskCountLabel(openItemCount)}
       />
 
-      <div className="task-panel-body">
+      <div className="task-panel-body sheet">
         {canCreateTask && onCreateTask && (
           <TaskCreateForm
             disabled={status === 'loading'}
@@ -117,28 +159,7 @@ export function TaskPanel({
         <TaskStatusAlerts error={actionError} notice={notice} />
 
         {showTaskFilters && (
-          <>
-            <TaskSearchSortControls
-              onQueryChange={view.setQuery}
-              onSortChange={view.setSort}
-              query={view.query}
-              resultCount={view.visibleTasks.length}
-              sort={view.sort}
-            />
-            <TaskFilterControls
-              completedTaskCount={completedTaskCount}
-              filter={view.filter}
-              onClearRequest={() => setIsClearDialogOpen(true)}
-              onFilterChange={view.setFilter}
-              showClearCompleted={Boolean(onClearCompletedTasks)}
-            />
-          </>
-        )}
-
-        {showTaskFilters && onReorderTasks && !view.canReorder && (
-          <p className="text-xs text-slate-600">
-            To reorder, show All tasks, sort by My order and clear the search.
-          </p>
+          <TaskToolbar canReorderList={Boolean(onReorderTasks)} view={view} />
         )}
 
         <TaskListContent
@@ -156,6 +177,13 @@ export function TaskPanel({
           status={status}
           tasks={view.visibleTasks}
         />
+
+        {showTaskFilters && onClearCompletedTasks && (
+          <ClearCompletedFooter
+            count={completedTaskCount}
+            onClearRequest={() => setIsClearDialogOpen(true)}
+          />
+        )}
       </div>
 
       <TaskPanelDialogs

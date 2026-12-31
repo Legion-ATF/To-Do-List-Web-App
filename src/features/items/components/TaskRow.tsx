@@ -1,3 +1,4 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { DragEvent, RefObject } from 'react'
 import type { TaskItem, TaskMutationResult, TaskReorder } from '../types'
@@ -49,23 +50,23 @@ function TaskRowActions({
         <button
           aria-label={`Edit "${task.text}"`}
           ref={editButtonRef}
-          className="task-action-button"
+          className="icon-btn"
           disabled={isToggling}
           onClick={onEditRequest}
           type="button"
         >
-          Edit
+          <Pencil aria-hidden="true" size={17} />
         </button>
       )}
       {onDeleteRequest && (
         <button
           aria-label={`Delete "${task.text}"`}
-          className="task-action-button task-action-button--danger"
+          className="icon-btn icon-btn--danger"
           disabled={isToggling}
           onClick={() => onDeleteRequest(task)}
           type="button"
         >
-          Delete
+          <Trash2 aria-hidden="true" size={17} />
         </button>
       )}
     </div>
@@ -125,11 +126,6 @@ function TaskRowDisplay({
             {task.text}
           </label>
           {task.dueDate && <TaskDueBadge dueDate={task.dueDate} isDone={task.isDone} />}
-          {task.isDone && (
-            <span className="mt-1 inline-flex rounded-md bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">
-              Completed
-            </span>
-          )}
         </div>
       </div>
 

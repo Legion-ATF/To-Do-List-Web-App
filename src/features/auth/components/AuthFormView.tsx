@@ -1,7 +1,8 @@
 import type { FormEvent } from 'react'
 import { RouteLink } from '../../../app/navigation'
-import { ThemeToggle } from '../../../shared/components/ThemeToggle'
+import { Notice } from '../../../shared/components/Notice'
 import { AuthFields } from './AuthFields'
+import { AuthScreen } from './AuthScreen'
 
 type AuthMode = 'login' | 'signup'
 
@@ -20,34 +21,18 @@ interface AuthFormViewProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
 }
 
-function AuthBrand() {
-  return (
-    <header className="auth-brand">
-      <span aria-hidden="true" className="app-brand-mark">
-        ✓
-      </span>
-      <span className="app-brand-name">TO-DO LIST</span>
-    </header>
-  )
-}
-
 function AuthFormIntro({ mode }: { mode: AuthMode }) {
   const isSignUp = mode === 'signup'
 
   return (
-    <>
-      <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-800">
-        Your personal workspace
-      </p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-        {isSignUp ? 'Create your account' : 'Welcome back'}
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
+    <div>
+      <h1>{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
+      <p className="auth-intro">
         {isSignUp
           ? 'Create an account to keep your lists and tasks private and in sync.'
           : 'Sign in to continue to your lists and tasks.'}
       </p>
-    </>
+    </div>
   )
 }
 
@@ -59,33 +44,24 @@ function AuthFeedback({
   return (
     <>
       {!isConfigured && (
-        <div
-          className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-950"
-          role="status"
-        >
+        <Notice role="status" tone="warning">
           Authentication is not configured yet. Add{' '}
           <code className="font-semibold">VITE_SUPABASE_URL</code> and{' '}
           <code className="font-semibold">VITE_SUPABASE_PUBLISHABLE_KEY</code> to your
           local environment before testing sign-in.
-        </div>
+        </Notice>
       )}
 
       {error && (
-        <p
-          className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-800"
-          role="alert"
-        >
+        <Notice role="alert" tone="danger">
           {error}
-        </p>
+        </Notice>
       )}
 
       {notice && (
-        <p
-          className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm leading-6 text-emerald-900"
-          role="status"
-        >
+        <Notice role="status" tone="success">
           {notice}
-        </p>
+        </Notice>
       )}
     </>
   )
@@ -104,7 +80,7 @@ function AuthSubmitButton({
 
   return (
     <button
-      className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+      className="btn btn-primary"
       disabled={!isConfigured || isSubmitting}
       type="submit"
     >
@@ -130,54 +106,43 @@ export function AuthFormView({
   const isSignUp = mode === 'signup'
 
   return (
-    <main className="auth-screen text-slate-900">
-      <ThemeToggle className="absolute right-4 top-4" />
-      <div className="auth-layout">
-        <AuthBrand />
-        <section className="auth-card">
-          <AuthFormIntro mode={mode} />
-          <AuthFeedback error={error} isConfigured={isConfigured} notice={notice} />
+    <AuthScreen>
+      <AuthFormIntro mode={mode} />
+      <AuthFeedback error={error} isConfigured={isConfigured} notice={notice} />
 
-          <form className="mt-6 space-y-5" onSubmit={onSubmit}>
-            <AuthFields
-              confirmPassword={confirmPassword}
-              disabled={!isConfigured || isSubmitting}
-              email={email}
-              mode={mode}
-              onConfirmPasswordChange={onConfirmPasswordChange}
-              onEmailChange={onEmailChange}
-              onPasswordChange={onPasswordChange}
-              password={password}
-            />
-            <AuthSubmitButton
-              isConfigured={isConfigured}
-              isSubmitting={isSubmitting}
-              mode={mode}
-            />
-          </form>
+      <form className="auth-form" onSubmit={onSubmit}>
+        <AuthFields
+          confirmPassword={confirmPassword}
+          disabled={!isConfigured || isSubmitting}
+          email={email}
+          mode={mode}
+          onConfirmPasswordChange={onConfirmPasswordChange}
+          onEmailChange={onEmailChange}
+          onPasswordChange={onPasswordChange}
+          password={password}
+        />
+        <AuthSubmitButton
+          isConfigured={isConfigured}
+          isSubmitting={isSubmitting}
+          mode={mode}
+        />
+      </form>
 
-          {!isSignUp && (
-            <p className="mt-4 text-center text-sm">
-              <RouteLink
-                className="font-semibold text-emerald-900 underline underline-offset-4"
-                to="/forgot-password"
-              >
-                Forgot password?
-              </RouteLink>
-            </p>
-          )}
-
-          <p className="mt-6 text-center text-sm text-slate-600">
-            {isSignUp ? 'Already have an account?' : 'New to the app?'}{' '}
-            <RouteLink
-              className="font-semibold text-emerald-900 underline decoration-emerald-900/30 underline-offset-4 hover:decoration-emerald-900"
-              to={isSignUp ? '/login' : '/signup'}
-            >
-              {isSignUp ? 'Sign in' : 'Create an account'}
+      <div className="auth-links">
+        {!isSignUp && (
+          <p>
+            <RouteLink className="text-link" to="/forgot-password">
+              Forgot password?
             </RouteLink>
           </p>
-        </section>
+        )}
+        <p>
+          {isSignUp ? 'Already have an account?' : 'New to the app?'}{' '}
+          <RouteLink className="text-link" to={isSignUp ? '/login' : '/signup'}>
+            {isSignUp ? 'Sign in' : 'Create an account'}
+          </RouteLink>
+        </p>
       </div>
-    </main>
+    </AuthScreen>
   )
 }
