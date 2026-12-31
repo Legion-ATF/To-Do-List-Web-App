@@ -364,6 +364,10 @@ body {
   margin-bottom: 18px;
 }
 
+.workspace-alerts:empty {
+  display: none;
+}
+
 .workspace-nav-heading {
   display: flex;
   align-items: center;
@@ -1005,6 +1009,10 @@ body {
 }
 
 @media (min-width: 768px) {
+  .app-mobile-nav-toggle {
+    display: none;
+  }
+
   .workspace-sidebar--desktop {
     display: block;
   }
@@ -1094,6 +1102,9 @@ body {
     opacity: 1;
   }
 
+}
+
+@media (max-width: 639px) {
   .account-menu-trigger {
     width: 40px;
     justify-content: center;
