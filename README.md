@@ -16,6 +16,7 @@ A responsive to-do list app with email/password accounts, personal lists and ser
 - Search, sort, and filter by All / Open / Done; clear completed tasks.
 - Reorder tasks by drag and drop or with Move up / Move down buttons.
 - Share a list with another registered user; members can work on its tasks and leave.
+- Password reset by email (see Known issues).
 - Dark mode, keyboard support and screen-reader labels.
 
 PostgreSQL Row Level Security (RLS) enforces ownership. The browser UI is not the security boundary.
@@ -75,7 +76,7 @@ GitHub Actions also runs the quality workflow for pull requests and pushes to `m
 ## Known issues
 
 - Email confirmation is turned off, so sign-up does not prove ownership of an address. A list shared to an address goes to whoever registered it.
-- Password reset is not released ([#38](https://github.com/Legion-ATF/To-Do-List-Web-App/pull/38)); it needs a custom SMTP provider.
+- Password reset emails reach only Supabase project team members until a custom SMTP provider is configured.
 - Shared lists do not update in real time; reload to see other people's changes.
 - Supabase leaked-password protection has not been enabled or verified.
 - Tested on Production in Chromium only. Real phones, Safari, Firefox and screen readers have not been checked ([#28](https://github.com/Legion-ATF/To-Do-List-Web-App/issues/28)).
