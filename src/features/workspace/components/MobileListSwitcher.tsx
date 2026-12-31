@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type { WorkspaceListItem, WorkspaceListsStatus } from '../types'
 
@@ -22,6 +22,7 @@ function useSheetFocus(
   isOpen: boolean,
   triggerRef: RefObject<HTMLButtonElement | null>,
   sheetRef: RefObject<HTMLDivElement | null>,
+  onClose: () => void,
 ) {
   useEffect(() => {
     if (!isOpen) return
@@ -35,6 +36,7 @@ function useSheetFocus(
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
+        onClose()
         return
       }
       if (event.key !== 'Tab' || !sheetRef.current) return
@@ -73,7 +75,7 @@ function useSheetFocus(
       if (previousFocus?.isConnected) previousFocus.focus()
       else trigger?.focus()
     }
-  }, [isOpen, sheetRef, triggerRef])
+  }, [isOpen, onClose, sheetRef, triggerRef])
 }
 
 function MobileListSheet({
@@ -182,8 +184,9 @@ export function MobileListSwitcher({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const selectedList = lists.find((list) => list.id === selectedListId)
+  const closeSheet = useCallback(() => setIsOpen(false), [])
 
-  useSheetFocus(isOpen, triggerRef, sheetRef)
+  useSheetFocus(isOpen, triggerRef, sheetRef, closeSheet)
 
   function chooseList(listId: string) {
     onSelectList(listId)
