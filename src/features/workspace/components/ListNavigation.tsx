@@ -19,8 +19,6 @@ interface ListNavigationProps {
 interface ListNavigationFeedbackProps {
   status: WorkspaceListsStatus
   errorMessage: string | null
-  canCreate: boolean
-  onCreateRequest: () => void
   onRetry?: () => void
 }
 
@@ -98,8 +96,6 @@ function EmptyLists({
 function ListNavigationFeedback({
   status,
   errorMessage,
-  canCreate,
-  onCreateRequest,
   onRetry,
 }: ListNavigationFeedbackProps) {
   switch (status) {
@@ -155,9 +151,7 @@ export function ListNavigation({
       </div>
 
       <ListNavigationFeedback
-        canCreate={canCreate}
         errorMessage={errorMessage}
-        onCreateRequest={onCreateRequest}
         onRetry={onRetry}
         status={status}
       />
