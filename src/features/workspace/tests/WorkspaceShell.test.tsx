@@ -283,7 +283,12 @@ describe('Workspace keyboard focus management', () => {
     })
     const lastAction = within(drawer).getByRole('button', { name: 'Delete Work' })
 
+    const shellHeader = document.querySelector(
+      '[data-workspace-shell] > header',
+    ) as HTMLElement
+
     expect(closeButton).toHaveFocus()
+    expect(shellHeader.inert).toBe(true)
 
     await user.tab({ shift: true })
     expect(lastAction).toHaveFocus()
@@ -296,5 +301,6 @@ describe('Workspace keyboard focus management', () => {
       screen.queryByRole('dialog', { name: 'Workspace lists' }),
     ).not.toBeInTheDocument()
     expect(openButton).toHaveFocus()
+    expect(shellHeader.inert).toBe(false)
   })
 })
