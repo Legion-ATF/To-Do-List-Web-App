@@ -152,14 +152,7 @@ function configureTaskRepositoryMocks() {
     },
   )
   repositoryMocks.editTodoItem.mockImplementation(
-    async ({
-      itemId,
-      text,
-    }: {
-      listId: string
-      itemId: string
-      text: string
-    }) => {
+    async ({ itemId, text }: { listId: string; itemId: string; text: string }) => {
       let updated: MemoryTask | undefined
       persistedTasks = persistedTasks.map((task) => {
         if (task.id !== itemId) return task
@@ -170,14 +163,7 @@ function configureTaskRepositoryMocks() {
     },
   )
   repositoryMocks.toggleTodoItem.mockImplementation(
-    async ({
-      itemId,
-      isDone,
-    }: {
-      listId: string
-      itemId: string
-      isDone: boolean
-    }) => {
+    async ({ itemId, isDone }: { listId: string; itemId: string; isDone: boolean }) => {
       let updated: MemoryTask | undefined
       persistedTasks = persistedTasks.map((task) => {
         if (task.id !== itemId) return task
