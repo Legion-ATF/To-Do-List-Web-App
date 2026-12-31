@@ -81,7 +81,8 @@ export function WorkspaceEmptyState({
         </div>
 
         <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
-          This list is selected. Use the task panel to add, edit, complete, reopen or remove its tasks.
+          This list is selected. Use the task panel to add, edit, complete, reopen or
+          remove its tasks.
         </p>
       </section>
     )
