@@ -1,5 +1,6 @@
 import { ChevronDown, LogOut } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId } from 'react'
+import { useDismissableMenu } from '../../../shared/useDismissableMenu'
 
 interface AccountMenuProps {
   userEmail: string
@@ -8,38 +9,13 @@ interface AccountMenuProps {
 }
 
 export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const menuContainerRef = useRef<HTMLDivElement>(null)
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const {
+    isOpen: isMenuOpen,
+    setIsOpen: setIsMenuOpen,
+    containerRef: menuContainerRef,
+    triggerRef: menuButtonRef,
+  } = useDismissableMenu()
   const menuId = useId()
-
-  useEffect(() => {
-    if (!isMenuOpen) return
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsMenuOpen(false)
-        menuButtonRef.current?.focus()
-      }
-    }
-
-    function handlePointerDown(event: MouseEvent) {
-      if (
-        menuContainerRef.current &&
-        event.target instanceof Node &&
-        !menuContainerRef.current.contains(event.target)
-      ) {
-        setIsMenuOpen(false)
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('mousedown', handlePointerDown)
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('mousedown', handlePointerDown)
-    }
-  }, [isMenuOpen])
 
   const displayInitial = userEmail.trim().charAt(0).toUpperCase() || 'U'
 

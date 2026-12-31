@@ -27,7 +27,7 @@ The account has two lists with open, completed and overdue tasks. It is a demo a
 - Reorder tasks by drag and drop or with Move up / Move down buttons.
 - Share a list with another registered user; members can work on its tasks and leave.
 - Password reset by email (see Known issues).
-- Dark mode, keyboard support and screen-reader labels.
+- Light, dark and match-system themes; keyboard support and screen-reader labels.
 
 PostgreSQL Row Level Security (RLS) enforces ownership. The browser UI is not the security boundary.
 

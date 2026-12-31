@@ -1,32 +1,42 @@
 export type Theme = 'light' | 'dark'
+export type ThemePreference = Theme | 'system'
 
 const STORAGE_KEY = 'theme'
+const DARK_QUERY = '(prefers-color-scheme: dark)'
 
-function readStoredTheme(): Theme | null {
+export function getThemePreference(): ThemePreference {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY)
-    return stored === 'light' || stored === 'dark' ? stored : null
+    return stored === 'light' || stored === 'dark' ? stored : 'system'
   } catch {
-    // Storage can be blocked; fall back to the system preference.
-    return null
+    // Storage can be blocked; follow the operating system.
+    return 'system'
   }
 }
 
-/** An explicit choice wins over the operating system setting. */
-export function getTheme(): Theme {
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
-  return readStoredTheme() ?? (prefersDark ? 'dark' : 'light')
+function resolveTheme(preference: ThemePreference): Theme {
+  if (preference !== 'system') return preference
+  return window.matchMedia?.(DARK_QUERY).matches ? 'dark' : 'light'
 }
 
-export function applyTheme(theme: Theme) {
-  document.documentElement.classList.toggle('dark', theme === 'dark')
+export function applyTheme(preference: ThemePreference) {
+  const isDark = resolveTheme(preference) === 'dark'
+  document.documentElement.classList.toggle('dark', isDark)
 }
 
-export function saveTheme(theme: Theme) {
-  applyTheme(theme)
+export function saveThemePreference(preference: ThemePreference) {
+  applyTheme(preference)
   try {
-    window.localStorage.setItem(STORAGE_KEY, theme)
+    window.localStorage.setItem(STORAGE_KEY, preference)
   } catch {
     // The choice still applies until the page is closed.
   }
+}
+
+/** Applies the stored choice and keeps "system" in step with the operating system. */
+export function startTheme() {
+  applyTheme(getThemePreference())
+  window
+    .matchMedia?.(DARK_QUERY)
+    .addEventListener('change', () => applyTheme(getThemePreference()))
 }
