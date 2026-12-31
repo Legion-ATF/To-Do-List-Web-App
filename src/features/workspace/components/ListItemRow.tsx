@@ -94,9 +94,7 @@ export function ListItemRow({
             className={`size-2 shrink-0 rounded-full ${selectedDotBackground}`}
           />
           <span className="workspace-list-name">{list.name}</span>
-          {list.isSharedWithMe && (
-            <span className="workspace-shared-label">Shared</span>
-          )}
+          {list.isSharedWithMe && <span className="workspace-shared-label">Shared</span>}
         </span>
 
         <span aria-label={countLabel} className="workspace-list-count">

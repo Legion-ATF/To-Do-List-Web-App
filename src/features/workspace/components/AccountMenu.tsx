@@ -76,12 +76,8 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
           role="menu"
         >
           <div className="account-menu-meta">
-            <p className={accountMenuLabelClassName}>
-              Signed in as
-            </p>
-            <p className="account-menu-email mt-1">
-              {userEmail || 'Authenticated user'}
-            </p>
+            <p className={accountMenuLabelClassName}>Signed in as</p>
+            <p className="account-menu-email mt-1">{userEmail || 'Authenticated user'}</p>
           </div>
           <div className="pt-1.5">
             <button

@@ -42,11 +42,7 @@ export function TaskFilterControls({
       </div>
 
       {showClearCompleted && completedTaskCount > 0 && (
-        <button
-          className="task-clear-completed"
-          onClick={onClearRequest}
-          type="button"
-        >
+        <button className="task-clear-completed" onClick={onClearRequest} type="button">
           Clear completed ({completedTaskCount})
         </button>
       )}

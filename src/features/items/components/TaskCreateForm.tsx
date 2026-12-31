@@ -54,11 +54,7 @@ export function TaskCreateForm({
   }
 
   return (
-    <form
-      className="task-create-form"
-      noValidate
-      onSubmit={(e) => void handleSubmit(e)}
-    >
+    <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
       <label className="task-create-label" htmlFor={inputId}>
         Add a task
       </label>
@@ -93,11 +89,7 @@ export function TaskCreateForm({
         value={dueDate}
       />
       {error && (
-        <p
-          className={taskCreateErrorClassName}
-          id={errorId}
-          role="alert"
-        >
+        <p className={taskCreateErrorClassName} id={errorId} role="alert">
           {error}
         </p>
       )}
