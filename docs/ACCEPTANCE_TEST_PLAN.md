@@ -133,15 +133,28 @@ For every failure, create a GitHub issue with:
 
 A Blocker means data isolation, authentication, core persistence or production access is broken. High means a mandatory feature is unusable or keyboard/mobile access is materially blocked. Medium/Low issues should be recorded with a clear release decision.
 
-## Current execution status
+## Current execution status — 31 December 2026
 
-This document is a test plan, not evidence that the deployed acceptance tests have passed. The application implementation for authentication, RLS, typed repositories, workspace/list management and task management is merged into `main`. CI has passed the unit/component, browser and local PostgreSQL RLS suites.
+This document remains a test plan and execution record, not a declaration that every deployed acceptance test has passed. Keep each matrix row marked or recorded as Pass only after the specific deployed scenario has been executed and evidenced.
 
-The following release evidence is still outstanding:
-- Shared Team Legion Supabase migration and two-user Data API/RLS verification.
-- A configured Vercel Preview connected to the intended Supabase environment.
-- Live list/task persistence, refresh/count accuracy and cross-account checks on Preview.
-- Responsive/keyboard acceptance on the deployed application.
-- A Production deployment, final smoke tests and verified judge account.
+### Environment facts verified
 
-Complete the live and deployed sections only against the actual team environments. Record the deployment URL, commit SHA, masked test-account identifiers, date, outcome and evidence in the execution table above before closing issue #7. Never place credentials or tokens in this document or GitHub comments.
+- **Supabase:** Team Legion project `TODO List Web App` (`ptcnlhfovhwcynenxffh`) is `ACTIVE_HEALTHY`, PostgreSQL 17. The two committed migrations are recorded remotely: `0001_create_todo_tables` and `0002_harden_updated_at_function`.
+- **Schema and RLS:** `public.todo_lists` and `public.todo_items` exist with RLS enabled. A direct policy audit verified the eight expected ownership policies and confirmed anonymous SELECT table privileges are absent. The updated-at trigger function is not SECURITY DEFINER, uses an empty search path and cannot be directly executed by anon/authenticated.
+- **Vercel:** The Vite project is linked to `Legion-ATF/To-Do-List-Web-App`. The Supabase URL and publishable key are configured as sensitive variables for Preview and Production. Production deployment from main commit `5cb1d67a654108db32e010eb966fc6fe35c1938f` is READY at https://to-do-list-web-app-brian-muigais-projects.vercel.app.
+- **Access protection:** Vercel SSO protection is restricted to Preview deployments; Preview remains protected. The Production deployment's READY state does not by itself prove that anonymous browser access and all routes work.
+- **Preview data caution:** Preview and Production currently target the same Supabase project. Do not use destructive or synthetic Preview data until the team accepts this shared-backend risk or provisions an isolated staging environment. A Supabase branch quote was US$0.01344/hour; no branch was provisioned.
+- **Optional enhancement:** PR #22 adds All/Open/Done filtering and a confirmation-protected Clear completed operation. It is not merged or release-accepted while its latest quality checks are pending.
+
+### Still blocked / not yet evidenced
+
+- Configure Supabase Auth Site URL and allowed redirect URLs for the stable Production URL. Supabase's leaked-password protection advisory is also still open.
+- Execute real signup, login, logout, wrong-credential/duplicate-account/empty-field and refresh-persistence tests against Production.
+- Exercise list and item CRUD through authenticated live PostgREST requests; verify the same data after refresh and in a separate browser/device.
+- Run Account A/Account B scenarios for list/item reads, inserts, updates, deletes, spoofed owner IDs and cross-list item moves. A static policy audit is not proof of two-session isolation.
+- Test direct route loads/refreshes for `/login`, `/signup` and `/app`; verify an unauthenticated user is redirected correctly.
+- Run phone/desktop responsive checks, keyboard-only navigation, dialog/drawer focus behaviour, browser console/network checks and production smoke tests.
+- Create a dedicated judge account and seed at least one list with both open and completed tasks. Verify it in a clean browser context. No judge account has been created yet.
+- Confirm required status checks/branch protection for `main` with a repository-administrator-capable connection. The current integration cannot verify the admin-only setting.
+
+The repository is currently public, so a private-repository judge invitation is not required while that visibility remains unchanged. Keep issues #1, #3, #6, #7 and #8 open until the appropriate live tests and evidence are recorded. Record the deployment URL, commit SHA, environment, masked test-account identifiers, date, outcome and evidence in the execution table above. Never put credentials, tokens or session dumps in this document or GitHub comments.
