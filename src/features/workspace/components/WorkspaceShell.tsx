@@ -149,6 +149,12 @@ export function WorkspaceShell({
   const canCreate = Boolean(onCreateList) && listsStatus !== 'unavailable'
   const closeMobileNav = useCallback(() => setIsMobileNavOpen(false), [])
   const { sharingList, requestSharing, closeSharing } = useSharingDialog(closeMobileNav)
+  // A dialog opened over the drawer leaves the page inert, so close the drawer first.
+  const closingNav =
+    (open: (list: WorkspaceListItem) => void) => (list: WorkspaceListItem) => {
+      closeMobileNav()
+      open(list)
+    }
 
   return (
     <div className="app-shell" data-workspace-shell>
@@ -176,8 +182,8 @@ export function WorkspaceShell({
               setIsMobileNavOpen(false)
               setIsCreateOpen(true)
             }}
-            onDeleteRequest={onDeleteList ? setDeletingList : undefined}
-            onRenameRequest={onRenameList ? setRenamingList : undefined}
+            onDeleteRequest={onDeleteList ? closingNav(setDeletingList) : undefined}
+            onRenameRequest={onRenameList ? closingNav(setRenamingList) : undefined}
             onRetry={onRetryLoad}
             onShareRequest={userId ? requestSharing : undefined}
             onSelectList={(listId) => {
