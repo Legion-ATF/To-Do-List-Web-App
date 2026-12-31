@@ -17,7 +17,8 @@ VALUES
   ('aaaaaaaa-0000-4000-8000-000000000013', 'aaaaaaaa-0000-4000-8000-000000000001', 'three');
 
 SELECT extensions.results_eq(
-  $$ SELECT text FROM public.todo_items ORDER BY position $$,
+  $$ SELECT text FROM public.todo_items
+     WHERE list_id = 'aaaaaaaa-0000-4000-8000-000000000001' ORDER BY position $$,
   $$ VALUES ('one'), ('two'), ('three') $$,
   'New items are appended'
 );
@@ -50,7 +51,8 @@ SELECT public.reorder_todo_items(
 );
 
 SELECT extensions.results_eq(
-  $$ SELECT text FROM public.todo_items ORDER BY position $$,
+  $$ SELECT text FROM public.todo_items
+     WHERE list_id = 'aaaaaaaa-0000-4000-8000-000000000001' ORDER BY position $$,
   $$ VALUES ('three'), ('one'), ('two') $$,
   'A can reorder their own list'
 );
@@ -66,13 +68,15 @@ SELECT public.reorder_todo_items(
 );
 
 SELECT extensions.results_eq(
-  $$ SELECT text FROM public.todo_items ORDER BY position $$,
+  $$ SELECT text FROM public.todo_items
+     WHERE list_id = 'aaaaaaaa-0000-4000-8000-000000000001' ORDER BY position $$,
   $$ VALUES ('two'), ('one'), ('three') $$,
   'Deleted ids are ignored and unmentioned items go last'
 );
 
 SELECT extensions.results_eq(
-  $$ SELECT position FROM public.todo_items ORDER BY position $$,
+  $$ SELECT position FROM public.todo_items
+     WHERE list_id = 'aaaaaaaa-0000-4000-8000-000000000001' ORDER BY position $$,
   $$ VALUES (1), (2), (3) $$,
   'Positions stay dense'
 );
