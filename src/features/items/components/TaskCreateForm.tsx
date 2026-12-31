@@ -4,6 +4,9 @@ import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskText } from '../validation'
 import { DueDateField } from './DueDateField'
 
+const taskCreateErrorClassName =
+  'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800'
+
 interface TaskCreateFormProps {
   disabled?: boolean
   onCreateTask: (text: string, dueDate?: string) => Promise<TaskMutationResult>
@@ -91,7 +94,7 @@ export function TaskCreateForm({
       />
       {error && (
         <p
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+          className={taskCreateErrorClassName}
           id={errorId}
           role="alert"
         >

@@ -74,6 +74,7 @@ export function ListItemRow({
   onDeleteRequest,
   onShareRequest,
 }: ListItemRowProps) {
+  const selectedDotBackground = isSelected ? 'bg-emerald-700' : 'bg-stone-300'
   const countLabel =
     list.openItemCount === null
       ? 'Open task count unavailable'
@@ -90,7 +91,7 @@ export function ListItemRow({
         <span className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className={`size-2 shrink-0 rounded-full ${isSelected ? 'bg-emerald-700' : 'bg-stone-300'}`}
+            className={`size-2 shrink-0 rounded-full ${selectedDotBackground}`}
           />
           <span className="workspace-list-name">{list.name}</span>
           {list.isSharedWithMe && (

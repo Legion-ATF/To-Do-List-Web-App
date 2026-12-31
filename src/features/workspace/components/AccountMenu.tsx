@@ -1,5 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
+const accountMenuLabelClassName =
+  'text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500'
+
 interface AccountMenuProps {
   userEmail: string
   isSigningOut: boolean
@@ -73,7 +76,7 @@ export function AccountMenu({ userEmail, isSigningOut, onSignOut }: AccountMenuP
           role="menu"
         >
           <div className="account-menu-meta">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">
+            <p className={accountMenuLabelClassName}>
               Signed in as
             </p>
             <p className="account-menu-email mt-1">

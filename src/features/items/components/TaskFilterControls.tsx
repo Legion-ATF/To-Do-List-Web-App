@@ -8,6 +8,10 @@ interface TaskFilterControlsProps {
   onClearRequest: () => void
 }
 
+function getFilterButtonClassName(isActive: boolean) {
+  return `task-filter-button ${isActive ? 'is-active' : ''}`
+}
+
 const taskFilters: Array<{ value: TaskFilter; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'open', label: 'Open' },
@@ -27,7 +31,7 @@ export function TaskFilterControls({
         {taskFilters.map((item) => (
           <button
             aria-pressed={filter === item.value}
-            className={`task-filter-button ${filter === item.value ? 'is-active' : ''}`}
+            className={getFilterButtonClassName(filter === item.value)}
             key={item.value}
             onClick={() => onFilterChange(item.value)}
             type="button"
