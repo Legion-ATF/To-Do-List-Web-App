@@ -18,10 +18,7 @@ const countBadgeClassName = [
   'text-xs font-semibold text-slate-700',
 ].join(' ')
 
-export function TaskPanelHeader({
-  listName,
-  openTaskCountLabel,
-}: TaskPanelHeaderProps) {
+export function TaskPanelHeader({ listName, openTaskCountLabel }: TaskPanelHeaderProps) {
   return (
     <div className={containerClassName}>
       <div className="min-w-0">

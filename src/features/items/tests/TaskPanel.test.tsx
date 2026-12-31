@@ -101,18 +101,14 @@ describe('TaskPanel create, edit and completion workflows', () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
 
-    await user.click(
-      screen.getByRole('button', { name: 'Edit "Draft project outline"' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Edit "Draft project outline"' }))
     const editInput = screen.getByLabelText('Edit task description')
     expect(editInput).toHaveValue('Draft project outline')
 
     await user.keyboard('{Escape}')
     expect(screen.queryByLabelText('Edit task description')).not.toBeInTheDocument()
 
-    await user.click(
-      screen.getByRole('button', { name: 'Edit "Draft project outline"' }),
-    )
+    await user.click(screen.getByRole('button', { name: 'Edit "Draft project outline"' }))
     const activeInput = screen.getByLabelText('Edit task description')
     await user.clear(activeInput)
     await user.type(activeInput, 'Finalize project outline')
@@ -207,9 +203,7 @@ describe('TaskPanel filtering and bulk cleanup', () => {
     const dialog = screen.getByRole('dialog', {
       name: 'Clear completed tasks?',
     })
-    await user.click(
-      within(dialog).getByRole('button', { name: 'Clear completed' }),
-    )
+    await user.click(within(dialog).getByRole('button', { name: 'Clear completed' }))
 
     expect(within(dialog).getByRole('alert')).toHaveTextContent(
       'Could not delete completed tasks.',
@@ -236,9 +230,7 @@ describe('TaskPanel deletion and loading states', () => {
       screen.getByRole('button', { name: 'Delete "Draft project outline"' }),
     )
     const confirmDialog = screen.getByRole('dialog', { name: 'Delete task?' })
-    await user.click(
-      within(confirmDialog).getByRole('button', { name: 'Delete task' }),
-    )
+    await user.click(within(confirmDialog).getByRole('button', { name: 'Delete task' }))
 
     expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
     expect(screen.getByText('0 open tasks')).toBeVisible()
