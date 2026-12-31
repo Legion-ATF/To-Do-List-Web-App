@@ -30,11 +30,23 @@ interface SubmitTaskArgs {
 }
 
 async function submitTask({
-  event, disabled, isSubmitting, text, dueDate, onCreateTask, onSuccessNotice,
-  setError, setIsSubmitting, setText, setDueDate, setShowDueDate, inputRef,
+  event,
+  disabled,
+  isSubmitting,
+  text,
+  dueDate,
+  onCreateTask,
+  onSuccessNotice,
+  setError,
+  setIsSubmitting,
+  setText,
+  setDueDate,
+  setShowDueDate,
+  inputRef,
 }: SubmitTaskArgs) {
   event.preventDefault()
   if (isSubmitting || disabled) return
+
   const validation = validateTaskText(text)
   if (validation.error) {
     setError(validation.error)
@@ -61,7 +73,11 @@ async function submitTask({
   }
 }
 
-export function TaskCreateForm({ disabled = false, onCreateTask, onSuccessNotice }: TaskCreateFormProps) {
+export function TaskCreateForm({
+  disabled = false,
+  onCreateTask,
+  onSuccessNotice,
+}: TaskCreateFormProps) {
   const inputId = useId()
   const errorId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -73,8 +89,19 @@ export function TaskCreateForm({ disabled = false, onCreateTask, onSuccessNotice
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     void submitTask({
-      event, disabled, isSubmitting, text, dueDate, onCreateTask, onSuccessNotice,
-      setError, setIsSubmitting, setText, setDueDate, setShowDueDate, inputRef,
+      event,
+      disabled,
+      isSubmitting,
+      text,
+      dueDate,
+      onCreateTask,
+      onSuccessNotice,
+      setError,
+      setIsSubmitting,
+      setText,
+      setDueDate,
+      setShowDueDate,
+      inputRef,
     })
   }
 
@@ -82,7 +109,9 @@ export function TaskCreateForm({ disabled = false, onCreateTask, onSuccessNotice
 
   return (
     <form className="task-create-form" noValidate onSubmit={handleSubmit}>
-      <label className="task-create-label" htmlFor={inputId}>Add a task</label>
+      <label className="task-create-label" htmlFor={inputId}>
+        Add a task
+      </label>
       <div className="task-create-row">
         <input
           aria-describedby={error ? errorId : undefined}
@@ -100,7 +129,11 @@ export function TaskCreateForm({ disabled = false, onCreateTask, onSuccessNotice
           type="text"
           value={text}
         />
-        <button className="task-create-submit" disabled={disabled || isSubmitting} type="submit">
+        <button
+          className="task-create-submit"
+          disabled={disabled || isSubmitting}
+          type="submit"
+        >
           {isSubmitting ? 'Adding task…' : 'Add task'}
         </button>
       </div>
@@ -116,10 +149,19 @@ export function TaskCreateForm({ disabled = false, onCreateTask, onSuccessNotice
       </button>
       {isDueDateVisible && (
         <div className="task-due-date-panel" id={`${inputId}-due-date`}>
-          <DueDateField disabled={disabled || isSubmitting} label="Due date" onChange={setDueDate} value={dueDate} />
+          <DueDateField
+            disabled={disabled || isSubmitting}
+            label="Due date"
+            onChange={setDueDate}
+            value={dueDate}
+          />
         </div>
       )}
-      {error && <p className={taskCreateErrorClassName} id={errorId} role="alert">{error}</p>}
+      {error && (
+        <p className={taskCreateErrorClassName} id={errorId} role="alert">
+          {error}
+        </p>
+      )}
     </form>
   )
 }
