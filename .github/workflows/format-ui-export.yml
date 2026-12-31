@@ -1,0 +1,47 @@
+name: Export formatted UI sources
+
+on:
+  push:
+    branches:
+      - feat/modern-responsive-ui
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    if: startsWith(github.event.head_commit.message, 'temp: export prettier formatting')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Format UI files with the repository Prettier version
+        run: |
+          mkdir -p /tmp/formatted-ui
+          npx prettier --write \
+            src/features/items/components/TaskCreateForm.tsx \
+            src/features/items/components/TaskFilterControls.tsx \
+            src/features/workspace/components/AccountMenu.tsx \
+            src/features/workspace/components/ListItemRow.tsx \
+            src/index.css
+          cp src/features/items/components/TaskCreateForm.tsx /tmp/formatted-ui/
+          cp src/features/items/components/TaskFilterControls.tsx /tmp/formatted-ui/
+          cp src/features/workspace/components/AccountMenu.tsx /tmp/formatted-ui/
+          cp src/features/workspace/components/ListItemRow.tsx /tmp/formatted-ui/
+          cp src/index.css /tmp/formatted-ui/
+
+      - name: Upload formatted sources
+        uses: actions/upload-artifact@v6
+        with:
+          name: formatted-ui-sources
+          path: /tmp/formatted-ui/
+          retention-days: 1
