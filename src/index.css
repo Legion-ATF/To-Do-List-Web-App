@@ -1145,39 +1145,70 @@ body {
   }
 }
 
-
 /* Focused mobile workspace navigation */
-.mobile-list-switcher { display: none; }
-.mobile-list-context { display: grid; min-width: 0; gap: 3px; }
-.mobile-list-context-label { color: var(--app-muted); font-size: 9px; font-weight: 800; letter-spacing: 0.14em; }
-.mobile-list-context-name { overflow: hidden; color: var(--app-text); font-size: 16px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-.mobile-list-switcher-trigger { display: inline-flex; min-height: 40px; flex: 0 0 auto; align-items: center; gap: 8px; border: 1px solid var(--app-border); border-radius: 11px; background: var(--app-surface); padding: 0 12px; color: var(--app-text); font-size: 12px; font-weight: 700; }
-.mobile-list-sheet-backdrop { position: fixed; z-index: 80; inset: 0; display: flex; align-items: flex-end; background: rgb(15 23 42 / 48%); backdrop-filter: blur(3px); }
-.mobile-list-sheet { width: 100%; max-height: min(82dvh, 680px); overflow-y: auto; border: 1px solid var(--app-border); border-bottom: 0; border-radius: 22px 22px 0 0; background: var(--app-surface); padding: 10px 18px max(22px, env(safe-area-inset-bottom)); box-shadow: 0 -18px 50px rgb(0 0 0 / 16%); }
-.mobile-list-sheet-handle { width: 38px; height: 4px; margin: 0 auto 18px; border-radius: 999px; background: var(--app-border-strong); }
-.mobile-list-sheet-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
-.mobile-list-sheet-heading h2 { margin-top: 3px; color: var(--app-text); font-size: 20px; font-weight: 750; letter-spacing: -0.03em; }
-.mobile-list-sheet-close { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--app-border); border-radius: 11px; color: var(--app-text); font-size: 22px; }
-.mobile-list-sheet-options { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.mobile-list-option { display: flex; width: 100%; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--app-border); border-radius: 12px; background: var(--app-surface); padding: 0 14px; color: var(--app-text); text-align: left; }
-.mobile-list-option.is-selected { border-color: color-mix(in srgb, var(--app-brand) 38%, var(--app-border)); background: var(--app-brand-soft); }
-.mobile-list-option-name { overflow: hidden; font-size: 14px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-.mobile-list-option-check { color: var(--app-brand-strong); font-size: 17px; font-weight: 800; }
-.mobile-list-sheet-message { border: 1px dashed var(--app-border-strong); border-radius: 12px; padding: 16px; color: var(--app-muted); font-size: 13px; }
-.mobile-list-create { display: flex; width: 100%; min-height: 50px; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; border: 1px dashed var(--app-brand); border-radius: 12px; background: var(--app-brand-soft); color: var(--app-brand-strong); font-size: 13px; font-weight: 750; }
-.task-due-date-toggle { justify-self: start; min-height: 34px; border-radius: 8px; padding: 0 2px; color: var(--app-brand-strong); font-size: 12px; font-weight: 700; }
-.task-due-date-toggle:hover { text-decoration: underline; }
-.task-due-date-panel { padding-top: 2px; }
-
-@media (max-width: 767px) {
-  .mobile-list-switcher { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--app-border); background: var(--app-surface); padding: 10px 16px; }
-  .task-create-form { gap: 9px; }
-  .task-create-row { flex-direction: row; }
-  .task-create-submit { width: auto; }
+.mobile-list-switcher {
+  display: none;
 }
-@media (max-width: 380px) {
-  .mobile-list-switcher { padding-right: 12px; padding-left: 12px; }
-  .mobile-list-switcher-trigger { padding-right: 9px; padding-left: 9px; }
+
+.mobile-list-context {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.mobile-list-context-label {
+  color: var(--app-muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.mobile-list-context-name {
+  overflow: hidden;
+  color: var(--app-text);
+  font-size: 16px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-list-switcher-trigger {
+  display: inline-flex;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  background: var(--app-surface);
+  padding: 0 12px;
+  color: var(--app-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mobile-list-sheet-backdrop {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(15 23 42 / 48%);
+  backdrop-filter: blur(3px);
+}
+
+.mobile-list-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: min(82dvh, 680px);
+  overflow-y: auto;
+  border: 1px solid var(--app-border);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--app-surface);
+  padding: 10px 18px max(22px, env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 50px rgb(0 0 0 / 16%);
 }
 
 .mobile-list-sheet-dismiss {
@@ -1189,7 +1220,159 @@ body {
   background: transparent;
   cursor: default;
 }
-.mobile-list-sheet {
-  position: relative;
-  z-index: 1;
+
+.mobile-list-sheet-handle {
+  width: 38px;
+  height: 4px;
+  margin: 0 auto 18px;
+  border-radius: 999px;
+  background: var(--app-border-strong);
+}
+
+.mobile-list-sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.mobile-list-sheet-heading h2 {
+  margin-top: 3px;
+  color: var(--app-text);
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.mobile-list-sheet-close {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--app-border);
+  border-radius: 11px;
+  color: var(--app-text);
+  font-size: 22px;
+}
+
+.mobile-list-sheet-options {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile-list-option {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface);
+  padding: 0 14px;
+  color: var(--app-text);
+  text-align: left;
+}
+
+.mobile-list-option.is-selected {
+  border-color: color-mix(in srgb, var(--app-brand) 38%, var(--app-border));
+  background: var(--app-brand-soft);
+}
+
+.mobile-list-option-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-list-option-check {
+  color: var(--app-brand-strong);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.mobile-list-sheet-message {
+  border: 1px dashed var(--app-border-strong);
+  border-radius: 12px;
+  padding: 16px;
+  color: var(--app-muted);
+  font-size: 13px;
+}
+
+.mobile-list-create {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  border: 1px dashed var(--app-brand);
+  border-radius: 12px;
+  background: var(--app-brand-soft);
+  color: var(--app-brand-strong);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.task-due-date-toggle {
+  justify-self: start;
+  min-height: 34px;
+  border-radius: 8px;
+  padding: 0 2px;
+  color: var(--app-brand-strong);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.task-due-date-toggle:hover {
+  text-decoration: underline;
+}
+
+.task-due-date-panel {
+  padding-top: 2px;
+}
+
+@media (max-width: 767px) {
+  .mobile-list-switcher {
+    display: flex;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--app-border);
+    background: var(--app-surface);
+    padding: 10px 16px;
+  }
+
+  .task-create-form {
+    gap: 9px;
+  }
+
+  .task-create-row {
+    flex-direction: row;
+  }
+
+  .task-create-submit {
+    width: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .mobile-list-switcher {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .mobile-list-switcher-trigger {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
 }
