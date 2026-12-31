@@ -18,6 +18,7 @@ export function SelectedListTasks({ list, onListsChanged }: SelectedListTasksPro
       onDeleteTask={tasks.handleDeleteTask}
       onEditTask={tasks.handleEditTask}
       onClearCompletedTasks={tasks.handleClearCompletedTasks}
+      onReorderTasks={tasks.handleReorderTasks}
       onRetryTasks={() => void tasks.reloadTasks()}
       onToggleTask={tasks.handleToggleTask}
       openItemCount={list.openItemCount}

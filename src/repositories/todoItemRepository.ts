@@ -285,3 +285,31 @@ export async function clearCompletedTodoItems(
     return { data: null, error: mapRepositoryError(error) }
   }
 }
+
+export async function reorderTodoItems(input: {
+  listId: string
+  itemIds: string[]
+}): Promise<RepositoryResult<void>> {
+  if (!supabase) {
+    return repositoryFailure('CONFIGURATION_ERROR')
+  }
+
+  if (!input.listId || input.itemIds.length === 0) {
+    return repositoryFailure('VALIDATION_ERROR')
+  }
+
+  try {
+    const { error } = await supabase.rpc('reorder_todo_items', {
+      p_list_id: input.listId,
+      p_item_ids: input.itemIds,
+    })
+
+    if (error) {
+      return { data: null, error: mapRepositoryError(error) }
+    }
+
+    return repositorySuccess(undefined)
+  } catch (error) {
+    return { data: null, error: mapRepositoryError(error) }
+  }
+}

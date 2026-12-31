@@ -75,6 +75,7 @@ export function TaskPanel({
   onToggleTask,
   onDeleteTask,
   onClearCompletedTasks,
+  onReorderTasks,
   onRetryTasks,
 }: TaskPanelProps) {
   const [actionError, setActionError] = useState<string | null>(null)
@@ -134,6 +135,12 @@ export function TaskPanel({
           </>
         )}
 
+        {showTaskFilters && onReorderTasks && !view.canReorder && (
+          <p className="text-xs text-slate-600">
+            To reorder, show All tasks, sort by My order and clear the search.
+          </p>
+        )}
+
         <TaskListContent
           emptyMessage={emptyViewMessage(view.filter, view.query)}
           errorMessage={errorMessage}
@@ -142,6 +149,7 @@ export function TaskPanel({
           onDeleteRequest={onDeleteTask ? setDeletingTask : undefined}
           onEditTask={onEditTask}
           onError={handleActionError}
+          onReorderTasks={view.canReorder ? onReorderTasks : undefined}
           onRetryTasks={onRetryTasks}
           onSuccessNotice={handleSuccessNotice}
           onToggleTask={onToggleTask}

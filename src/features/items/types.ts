@@ -9,10 +9,17 @@ export interface TaskItem {
 
 export type TaskListStatus = 'loading' | 'ready' | 'error' | 'unavailable'
 export type TaskFilter = 'all' | 'open' | 'done'
-export type TaskSort = 'oldest' | 'newest' | 'alphabetical' | 'due'
+export type TaskSort = 'manual' | 'oldest' | 'newest' | 'alphabetical' | 'due'
 
 export interface TaskMutationResult {
   error: string | null
+}
+
+export interface TaskReorder {
+  index: number
+  total: number
+  onMove: (toIndex: number) => Promise<void>
+  onDropItem: (itemId: string) => Promise<void>
 }
 
 export interface TaskActions {
@@ -25,5 +32,6 @@ export interface TaskActions {
   onToggleTask?: (taskId: string, nextDone: boolean) => Promise<TaskMutationResult>
   onDeleteTask?: (taskId: string) => Promise<TaskMutationResult>
   onClearCompletedTasks?: () => Promise<TaskMutationResult>
+  onReorderTasks?: (itemIds: string[]) => Promise<TaskMutationResult>
   onRetryTasks?: () => void
 }

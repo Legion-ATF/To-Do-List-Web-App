@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { RefObject } from 'react'
-import type { TaskItem, TaskMutationResult } from '../types'
+import type { DragEvent, RefObject } from 'react'
+import type { TaskItem, TaskMutationResult, TaskReorder } from '../types'
 import { TaskDueBadge } from './TaskDueBadge'
 import { TaskEditForm } from './TaskEditForm'
+import { TaskMoveButtons } from './TaskMoveButtons'
 
 interface TaskRowProps {
   task: TaskItem
+  reorder?: TaskReorder
   onToggle?: (taskId: string, nextDone: boolean) => Promise<TaskMutationResult>
   onEdit?: (
     taskId: string,
@@ -19,6 +21,7 @@ interface TaskRowProps {
 
 interface TaskRowDisplayProps {
   task: TaskItem
+  reorder?: TaskReorder
   checkboxId: string
   isToggling: boolean
   editButtonRef: RefObject<HTMLButtonElement | null>
@@ -27,8 +30,69 @@ interface TaskRowDisplayProps {
   onDeleteRequest?: (task: TaskItem) => void
 }
 
+type TaskRowActionsProps = Omit<TaskRowDisplayProps, 'checkboxId' | 'onToggle'>
+
+function TaskRowActions({
+  task,
+  reorder,
+  isToggling,
+  editButtonRef,
+  onEditRequest,
+  onDeleteRequest,
+}: TaskRowActionsProps) {
+  if (!reorder && !onEditRequest && !onDeleteRequest) return null
+
+  return (
+    <div className="flex shrink-0 items-center justify-end gap-1.5">
+      {reorder && <TaskMoveButtons reorder={reorder} text={task.text} />}
+      {onEditRequest && (
+        <button
+          aria-label={`Edit "${task.text}"`}
+          ref={editButtonRef}
+          className="min-h-9 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+          disabled={isToggling}
+          onClick={onEditRequest}
+          type="button"
+        >
+          Edit
+        </button>
+      )}
+      {onDeleteRequest && (
+        <button
+          aria-label={`Delete "${task.text}"`}
+          className="min-h-9 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+          disabled={isToggling}
+          onClick={() => onDeleteRequest(task)}
+          type="button"
+        >
+          Delete
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Native drag and drop; the arrow buttons are the keyboard and touch path. */
+function dragProps(taskId: string, reorder?: TaskReorder) {
+  if (!reorder) return {}
+
+  return {
+    draggable: true,
+    onDragStart: (event: DragEvent) => {
+      event.dataTransfer.effectAllowed = 'move'
+      event.dataTransfer.setData('text/plain', taskId)
+    },
+    onDragOver: (event: DragEvent) => event.preventDefault(),
+    onDrop: (event: DragEvent) => {
+      event.preventDefault()
+      void reorder.onDropItem(event.dataTransfer.getData('text/plain'))
+    },
+  }
+}
+
 function TaskRowDisplay({
   task,
+  reorder,
   checkboxId,
   isToggling,
   editButtonRef,
@@ -38,7 +102,8 @@ function TaskRowDisplay({
 }: TaskRowDisplayProps) {
   return (
     <li
-      className={`flex flex-col gap-3 rounded-2xl border p-3.5 sm:flex-row sm:items-center sm:justify-between ${
+      {...dragProps(task.id, reorder)}
+      className={`${reorder ? 'cursor-grab ' : ''}flex flex-col gap-3 rounded-2xl border p-3.5 sm:flex-row sm:items-center sm:justify-between ${
         task.isDone ? 'border-stone-200 bg-stone-50/80' : 'border-stone-200 bg-white'
       }`}
     >
@@ -72,39 +137,21 @@ function TaskRowDisplay({
         </div>
       </div>
 
-      {(onEditRequest || onDeleteRequest) && (
-        <div className="flex shrink-0 items-center justify-end gap-1.5">
-          {onEditRequest && (
-            <button
-              aria-label={`Edit "${task.text}"`}
-              ref={editButtonRef}
-              className="min-h-9 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
-              disabled={isToggling}
-              onClick={onEditRequest}
-              type="button"
-            >
-              Edit
-            </button>
-          )}
-          {onDeleteRequest && (
-            <button
-              aria-label={`Delete "${task.text}"`}
-              className="min-h-9 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
-              disabled={isToggling}
-              onClick={() => onDeleteRequest(task)}
-              type="button"
-            >
-              Delete
-            </button>
-          )}
-        </div>
-      )}
+      <TaskRowActions
+        editButtonRef={editButtonRef}
+        isToggling={isToggling}
+        onDeleteRequest={onDeleteRequest}
+        onEditRequest={onEditRequest}
+        reorder={reorder}
+        task={task}
+      />
     </li>
   )
 }
 
 export function TaskRow({
   task,
+  reorder,
   onToggle,
   onEdit,
   onDeleteRequest,
@@ -159,6 +206,7 @@ export function TaskRow({
       onDeleteRequest={onDeleteRequest}
       onEditRequest={onEdit ? () => setIsEditing(true) : undefined}
       onToggle={() => void handleToggle()}
+      reorder={reorder}
       task={task}
     />
   )

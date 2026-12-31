@@ -1,5 +1,6 @@
 import type { TaskActions, TaskItem, TaskListStatus } from '../types'
 import { TaskRow } from './TaskRow'
+import { useTaskReorder } from '../hooks/useTaskReorder'
 
 interface TaskListContentProps {
   listName: string
@@ -11,6 +12,7 @@ interface TaskListContentProps {
   onEditTask?: TaskActions['onEditTask']
   onToggleTask?: TaskActions['onToggleTask']
   onRetryTasks?: TaskActions['onRetryTasks']
+  onReorderTasks?: TaskActions['onReorderTasks']
   onDeleteRequest?: (task: TaskItem) => void
   onError: (message: string) => void
   onSuccessNotice: (message: string) => void
@@ -26,10 +28,18 @@ export function TaskListContent({
   onEditTask,
   onToggleTask,
   onRetryTasks,
+  onReorderTasks,
   onDeleteRequest,
   onError,
   onSuccessNotice,
 }: TaskListContentProps) {
+  const reorderFor = useTaskReorder({
+    tasks,
+    onReorderTasks,
+    onError,
+    onSuccessNotice,
+  })
+
   if (status === 'loading') {
     return (
       <div aria-live="polite" className="space-y-2.5" role="status">
@@ -97,7 +107,7 @@ export function TaskListContent({
 
   return (
     <ul aria-label={`Tasks in ${listName}`} className="space-y-2.5">
-      {tasks.map((task) => (
+      {tasks.map((task, index) => (
         <TaskRow
           key={task.id}
           onDeleteRequest={onDeleteRequest}
@@ -105,6 +115,7 @@ export function TaskListContent({
           onError={onError}
           onSuccessNotice={onSuccessNotice}
           onToggle={onToggleTask}
+          reorder={reorderFor(task, index)}
           task={task}
         />
       ))}
