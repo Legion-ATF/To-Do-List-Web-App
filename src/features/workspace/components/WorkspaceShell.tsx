@@ -1,4 +1,5 @@
 import { useCallback, useId, useState } from 'react'
+import type { ReactNode } from 'react'
 import type {
   WorkspaceListActions,
   WorkspaceListItem,
@@ -18,6 +19,7 @@ export interface WorkspaceShellProps extends WorkspaceListActions {
   selectedListId: string | null
   onSelectList: (listId: string) => void
   onSignOut: () => Promise<{ error: string | null }>
+  renderSelectedList?: (selectedList: WorkspaceListItem) => ReactNode
 }
 
 async function runSignOut(
@@ -65,6 +67,47 @@ function WorkspaceAlerts({
   )
 }
 
+interface WorkspaceMainAreaProps {
+  signOutError: string | null
+  statusNotice: string | null
+  selectedList: WorkspaceListItem | null
+  listsStatus: WorkspaceListsStatus
+  hasLists: boolean
+  canCreate: boolean
+  onCreateRequest: () => void
+  renderSelectedList?: (selectedList: WorkspaceListItem) => ReactNode
+}
+
+function WorkspaceMainArea({
+  signOutError,
+  statusNotice,
+  selectedList,
+  listsStatus,
+  hasLists,
+  canCreate,
+  onCreateRequest,
+  renderSelectedList,
+}: WorkspaceMainAreaProps) {
+  return (
+    <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="space-y-4">
+        <WorkspaceAlerts signOutError={signOutError} statusNotice={statusNotice} />
+        {selectedList && renderSelectedList ? (
+          renderSelectedList(selectedList)
+        ) : (
+          <WorkspaceEmptyState
+            canCreate={canCreate}
+            hasLists={hasLists}
+            listsStatus={listsStatus}
+            onCreateRequest={onCreateRequest}
+            selectedList={selectedList}
+          />
+        )}
+      </div>
+    </main>
+  )
+}
+
 export function WorkspaceShell({
   userEmail,
   lists,
@@ -77,6 +120,7 @@ export function WorkspaceShell({
   onRenameList,
   onDeleteList,
   onRetryLoad,
+  renderSelectedList,
 }: WorkspaceShellProps) {
   const sidebarId = useId()
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
@@ -136,18 +180,16 @@ export function WorkspaceShell({
           />
         </Sidebar>
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          <div className="space-y-4">
-            <WorkspaceAlerts signOutError={signOutError} statusNotice={statusNotice} />
-            <WorkspaceEmptyState
-              canCreate={canCreate}
-              hasLists={lists.length > 0}
-              listsStatus={listsStatus}
-              onCreateRequest={() => setIsCreateOpen(true)}
-              selectedList={selectedList}
-            />
-          </div>
-        </main>
+        <WorkspaceMainArea
+          canCreate={canCreate}
+          hasLists={lists.length > 0}
+          listsStatus={listsStatus}
+          onCreateRequest={() => setIsCreateOpen(true)}
+          renderSelectedList={renderSelectedList}
+          selectedList={selectedList}
+          signOutError={signOutError}
+          statusNotice={statusNotice}
+        />
       </div>
 
       <WorkspaceDialogs

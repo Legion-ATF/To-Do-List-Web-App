@@ -54,7 +54,18 @@ interface MemoryList {
   openItemCount: number
 }
 
+interface MemoryTask {
+  id: string
+  listId: string
+  text: string
+  isDone: boolean
+  position: number
+  createdAt: string
+  updatedAt: string
+}
+
 let persistedLists: MemoryList[] = []
+let persistedTasks: MemoryTask[] = []
 
 function configureAuthenticatedSession() {
   authMocks.getSession.mockResolvedValue({
@@ -71,12 +82,17 @@ function configureAuthenticatedSession() {
   authMocks.signOut.mockResolvedValue({ error: null })
 }
 
-function configureMemoryListRepository() {
-  persistedLists = []
+function configureListRepositoryMocks() {
   repositoryMocks.getTodoLists.mockImplementation(async () => ({
-    data: persistedLists.map((list) => ({ ...list })),
+    data: persistedLists.map((list) => ({
+      ...list,
+      openItemCount: persistedTasks.filter(
+        (task) => task.listId === list.id && !task.isDone,
+      ).length,
+    })),
     error: null,
   }))
+
   repositoryMocks.createTodoList.mockImplementation(
     async ({ name }: { name: string }) => {
       const created: MemoryList = {
@@ -105,10 +121,85 @@ function configureMemoryListRepository() {
   repositoryMocks.deleteTodoList.mockImplementation(
     async ({ listId }: { listId: string }) => {
       persistedLists = persistedLists.filter((list) => list.id !== listId)
+      persistedTasks = persistedTasks.filter((task) => task.listId !== listId)
       return { data: undefined, error: null }
     },
   )
-  repositoryMocks.getTodoItems.mockResolvedValue({ data: [], error: null })
+}
+
+function configureTaskRepositoryMocks() {
+  repositoryMocks.getTodoItems.mockImplementation(
+    async ({ listId }: { listId: string }) => ({
+      data: persistedTasks
+        .filter((task) => task.listId === listId)
+        .sort((left, right) => left.position - right.position),
+      error: null,
+    }),
+  )
+  repositoryMocks.createTodoItem.mockImplementation(
+    async ({ listId, text }: { listId: string; text: string }) => {
+      const created: MemoryTask = {
+        id: `task-${persistedTasks.length + 1}`,
+        listId,
+        text,
+        isDone: false,
+        position: persistedTasks.filter((task) => task.listId === listId).length + 1,
+        createdAt: '2026-12-31T08:00:00.000Z',
+        updatedAt: '2026-12-31T08:00:00.000Z',
+      }
+      persistedTasks = [...persistedTasks, created]
+      return { data: created, error: null }
+    },
+  )
+  repositoryMocks.editTodoItem.mockImplementation(
+    async ({
+      itemId,
+      text,
+    }: {
+      listId: string
+      itemId: string
+      text: string
+    }) => {
+      let updated: MemoryTask | undefined
+      persistedTasks = persistedTasks.map((task) => {
+        if (task.id !== itemId) return task
+        updated = { ...task, text, updatedAt: '2026-12-31T08:01:00.000Z' }
+        return updated
+      })
+      return { data: updated, error: null }
+    },
+  )
+  repositoryMocks.toggleTodoItem.mockImplementation(
+    async ({
+      itemId,
+      isDone,
+    }: {
+      listId: string
+      itemId: string
+      isDone: boolean
+    }) => {
+      let updated: MemoryTask | undefined
+      persistedTasks = persistedTasks.map((task) => {
+        if (task.id !== itemId) return task
+        updated = { ...task, isDone, updatedAt: '2026-12-31T08:02:00.000Z' }
+        return updated
+      })
+      return { data: updated, error: null }
+    },
+  )
+  repositoryMocks.deleteTodoItem.mockImplementation(
+    async ({ itemId }: { listId: string; itemId: string }) => {
+      persistedTasks = persistedTasks.filter((task) => task.id !== itemId)
+      return { data: undefined, error: null }
+    },
+  )
+}
+
+function configureMemoryRepositories() {
+  persistedLists = []
+  persistedTasks = []
+  configureListRepositoryMocks()
+  configureTaskRepositoryMocks()
 }
 
 function renderWorkspace() {
@@ -123,11 +214,11 @@ function renderWorkspace() {
 beforeEach(() => {
   vi.clearAllMocks()
   configureAuthenticatedSession()
-  configureMemoryListRepository()
+  configureMemoryRepositories()
 })
 
-describe('AppRouter /app workspace integration', () => {
-  it('loads lists and signs out', async () => {
+describe('AppRouter authentication integration', () => {
+  it("loads the user's lists and signs out via the auth contract", async () => {
     const user = userEvent.setup()
     renderWorkspace()
 
@@ -148,8 +239,10 @@ describe('AppRouter /app workspace integration', () => {
     })
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible()
   })
+})
 
-  it('creates, renames and deletes lists', async () => {
+describe('AppRouter list repository integration', () => {
+  it('creates, selects, renames and deletes lists via repositories', async () => {
     const user = userEvent.setup()
     renderWorkspace()
 
@@ -188,5 +281,82 @@ describe('AppRouter /app workspace integration', () => {
       await screen.findByRole('heading', { name: 'No lists created yet' }),
     ).toBeVisible()
     expect(repositoryMocks.deleteTodoList).toHaveBeenCalledWith({ listId: 'list-1' })
+  })
+})
+
+describe('AppRouter task repository integration', () => {
+  it('persists task CRUD via repositories and refreshes open counts', async () => {
+    const user = userEvent.setup()
+    const view = renderWorkspace()
+
+    await screen.findByRole('heading', { name: 'No lists created yet' })
+    await user.click(screen.getByRole('button', { name: '+ New list' }))
+
+    const createDialog = screen.getByRole('dialog', { name: 'Create new list' })
+    await user.type(within(createDialog).getByLabelText('List name'), 'Work')
+    await user.click(within(createDialog).getByRole('button', { name: 'Create list' }))
+
+    expect(await screen.findByRole('heading', { name: 'Work' })).toBeVisible()
+    expect(await screen.findByText('No tasks in this list yet')).toBeVisible()
+    expect(repositoryMocks.getTodoItems).toHaveBeenCalledWith({ listId: 'list-1' })
+
+    await user.type(screen.getByLabelText('Add a task'), 'Draft project outline')
+    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    expect(await screen.findByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('1 open task')).toBeVisible()
+    expect(repositoryMocks.createTodoItem).toHaveBeenCalledWith({
+      listId: 'list-1',
+      text: 'Draft project outline',
+    })
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Mark "Draft project outline" as complete' }),
+    )
+    await waitFor(() => expect(screen.getByText('0 open tasks')).toBeVisible())
+    expect(repositoryMocks.toggleTodoItem).toHaveBeenCalledWith({
+      listId: 'list-1',
+      itemId: 'task-1',
+      isDone: true,
+    })
+
+    await user.click(
+      screen.getByRole('checkbox', { name: 'Reopen "Draft project outline"' }),
+    )
+    await waitFor(() => expect(screen.getByText('1 open task')).toBeVisible())
+
+    await user.click(screen.getByRole('button', { name: 'Edit "Draft project outline"' }))
+    const editInput = screen.getByLabelText('Edit task description')
+    await user.clear(editInput)
+    await user.type(editInput, 'Finalize project outline')
+    await user.click(screen.getByRole('button', { name: 'Save task' }))
+    expect(await screen.findByText('Finalize project outline')).toBeVisible()
+    expect(repositoryMocks.editTodoItem).toHaveBeenCalledWith({
+      listId: 'list-1',
+      itemId: 'task-1',
+      text: 'Finalize project outline',
+    })
+
+    await user.click(
+      screen.getByRole('button', { name: 'Delete "Finalize project outline"' }),
+    )
+    const deleteDialog = screen.getByRole('dialog', { name: 'Delete task?' })
+    await user.click(within(deleteDialog).getByRole('button', { name: 'Delete task' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Finalize project outline')).not.toBeInTheDocument()
+    })
+    expect(repositoryMocks.deleteTodoItem).toHaveBeenCalledWith({
+      listId: 'list-1',
+      itemId: 'task-1',
+    })
+    expect(screen.getByText('0 open tasks')).toBeVisible()
+
+    await user.type(screen.getByLabelText('Add a task'), 'Survive refresh')
+    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    expect(await screen.findByText('Survive refresh')).toBeVisible()
+
+    view.unmount()
+    renderWorkspace()
+    expect(await screen.findByText('Survive refresh')).toBeVisible()
+    expect(screen.getByText('1 open task')).toBeVisible()
   })
 })

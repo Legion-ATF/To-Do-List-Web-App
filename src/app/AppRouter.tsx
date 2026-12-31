@@ -6,6 +6,7 @@ import {
   PublicOnlyRoute,
 } from '../features/auth/components/ProtectedRoute'
 import { useAuth } from '../features/auth/hooks/AuthProvider'
+import { SelectedListTasks } from '../features/items/components/SelectedListTasks'
 import { WorkspaceShell } from '../features/workspace/components/WorkspaceShell'
 import type {
   WorkspaceListItem,
@@ -122,6 +123,9 @@ function WorkspacePage() {
       onRenameList={handleRenameList}
       onRetryLoad={() => void refreshLists()}
       onSelectList={setSelectedListId}
+      renderSelectedList={(list) => (
+        <SelectedListTasks key={list.id} list={list} onListsChanged={refreshLists} />
+      )}
       onSignOut={handleSignOut}
       selectedListId={selectedListId}
       userEmail={user?.email ?? ''}
