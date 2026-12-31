@@ -15,5 +15,6 @@ export interface TaskActions {
   onEditTask?: (taskId: string, text: string) => Promise<TaskMutationResult>
   onToggleTask?: (taskId: string, nextDone: boolean) => Promise<TaskMutationResult>
   onDeleteTask?: (taskId: string) => Promise<TaskMutationResult>
+  onClearCompletedTasks?: () => Promise<TaskMutationResult>
   onRetryTasks?: () => void
 }
