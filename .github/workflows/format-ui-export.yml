@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   export:
-    if: startsWith(github.event.head_commit.message, 'temp: export prettier formatting')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out source
         uses: actions/checkout@v7
