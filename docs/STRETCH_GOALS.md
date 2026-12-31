@@ -9,20 +9,17 @@
 | Automated tests on every push (CI) | Merged, extended in #34 |
 | Accessibility: keyboard use and labels | Merged; automated WCAG scan added with dark mode |
 | Dark mode | Included with this document |
-| Password reset by email | Not released (#38), see below |
+| Password reset by email | Released (#38); delivery limited, see below |
 
 Search and sorting (#35) are additions beyond the brief.
 
 Migrations `0001` to `0005` are applied to the Team Legion Supabase project.
 
-## Releasing password reset (#38)
+## Password reset delivery
 
-Configure these in Supabase first, then merge:
-
-1. A custom SMTP provider. The built-in email service does not deliver to the public.
-2. `https://<production-domain>/reset-password` in the Auth redirect URLs.
-
-The reset pages will also need the theme toggle once both features are present.
+The Site URL and the `/reset-password` redirect URL are configured in Supabase. No custom SMTP
+provider is configured, so Supabase's built-in email service delivers reset links only to members of
+the Supabase project team. Add SMTP under Authentication → SMTP to reach other users.
 
 ## Testing signed-in journeys locally
 

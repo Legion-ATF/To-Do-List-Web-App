@@ -5,6 +5,19 @@ import { supabase } from '../../../lib/supabase'
 import { getFriendlyAuthError } from '../authErrors'
 import type { AuthActionResult, SignUpResult } from '../types'
 
+async function runAuthRequest(
+  request: (client: NonNullable<typeof supabase>) => Promise<{ error: unknown }>,
+): Promise<AuthActionResult> {
+  if (!supabase) return { error: 'Authentication is not configured.' }
+
+  try {
+    const { error } = await request(supabase)
+    return { error: error ? getFriendlyAuthError(error) : null }
+  } catch (error) {
+    return { error: getFriendlyAuthError(error) }
+  }
+}
+
 export function useAuthActions(setUser: Dispatch<SetStateAction<User | null>>) {
   const signIn = useCallback(
     async (email: string, password: string): Promise<AuthActionResult> => {
@@ -79,5 +92,21 @@ export function useAuthActions(setUser: Dispatch<SetStateAction<User | null>>) {
     }
   }, [setUser])
 
-  return { signIn, signUp, signOut }
+  const requestPasswordReset = useCallback(
+    (email: string) =>
+      runAuthRequest((client) =>
+        client.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/reset-password`,
+        }),
+      ),
+    [],
+  )
+
+  const updatePassword = useCallback(
+    (password: string) =>
+      runAuthRequest((client) => client.auth.updateUser({ password })),
+    [],
+  )
+
+  return { signIn, signUp, signOut, requestPasswordReset, updatePassword }
 }

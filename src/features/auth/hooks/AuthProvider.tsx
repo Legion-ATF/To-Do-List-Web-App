@@ -9,7 +9,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<AuthContextValue['user']>(null)
   const [isLoading, setIsLoading] = useState(Boolean(supabase))
-  const { signIn, signUp, signOut } = useAuthActions(setUser)
+  const actions = useAuthActions(setUser)
+  const { signIn, signUp, signOut, requestPasswordReset, updatePassword } = actions
 
   useEffect(() => {
     let isMounted = true
@@ -50,8 +51,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       signIn,
       signUp,
       signOut,
+      requestPasswordReset,
+      updatePassword,
     }),
-    [user, isLoading, signIn, signUp, signOut],
+    [user, isLoading, signIn, signUp, signOut, requestPasswordReset, updatePassword],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
