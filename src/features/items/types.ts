@@ -5,6 +5,7 @@ export interface TaskItem {
 }
 
 export type TaskListStatus = 'loading' | 'ready' | 'error' | 'unavailable'
+export type TaskFilter = 'all' | 'open' | 'done'
 
 export interface TaskMutationResult {
   error: string | null
