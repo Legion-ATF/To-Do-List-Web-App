@@ -15,7 +15,7 @@ type ListItemActionsProps = Pick<
   'list' | 'onRenameRequest' | 'onDeleteRequest' | 'onShareRequest'
 >
 
-const actionClassName = 'grid size-9 place-items-center rounded-lg text-xs font-medium'
+const actionClassName = 'workspace-list-action'
 
 function ListItemActions({
   list,
@@ -27,22 +27,22 @@ function ListItemActions({
   const isOwner = !list.isSharedWithMe
 
   return (
-    <div className="flex items-center justify-end gap-0.5">
+    <div className="workspace-list-actions">
       {onShareRequest && (
         <button
           aria-label={`Sharing options for ${list.name}`}
-          className={`${actionClassName} text-slate-600 hover:bg-white hover:text-slate-900`}
+          className={actionClassName}
           onClick={() => onShareRequest(list)}
           title="Sharing"
           type="button"
         >
-          <span aria-hidden="true">👥</span>
+          <span aria-hidden="true">♧</span>
         </button>
       )}
       {isOwner && onRenameRequest && (
         <button
           aria-label={`Rename ${list.name}`}
-          className={`${actionClassName} text-slate-600 hover:bg-white hover:text-slate-900`}
+          className={actionClassName}
           onClick={() => onRenameRequest(list)}
           title="Rename list"
           type="button"
@@ -53,12 +53,12 @@ function ListItemActions({
       {isOwner && onDeleteRequest && (
         <button
           aria-label={`Delete ${list.name}`}
-          className={`${actionClassName} text-rose-700 hover:bg-rose-50 hover:text-rose-900`}
+          className={`${actionClassName} workspace-list-action--danger`}
           onClick={() => onDeleteRequest(list)}
           title="Delete list"
           type="button"
         >
-          <span aria-hidden="true">✕</span>
+          <span aria-hidden="true">×</span>
         </button>
       )}
     </div>
@@ -74,52 +74,30 @@ export function ListItemRow({
   onDeleteRequest,
   onShareRequest,
 }: ListItemRowProps) {
+  const selectedDotBackground = isSelected ? 'bg-emerald-700' : 'bg-stone-300'
   const countLabel =
     list.openItemCount === null
       ? 'Open task count unavailable'
       : `${list.openItemCount} open ${list.openItemCount === 1 ? 'task' : 'tasks'}`
 
   return (
-    <li
-      className={`group flex flex-col rounded-xl border p-1 transition-colors ${
-        isSelected
-          ? 'border-emerald-700 bg-emerald-50/90 text-emerald-950 shadow-xs'
-          : 'border-transparent text-slate-700 hover:border-stone-200 hover:bg-stone-100/80'
-      }`}
-    >
+    <li className={`workspace-list-item group ${isSelected ? 'is-selected' : ''}`}>
       <button
         aria-current={isSelected ? 'page' : undefined}
-        className="flex min-h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left"
+        className="workspace-list-select"
         onClick={() => onSelect(list.id)}
         type="button"
       >
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className={`size-2 shrink-0 rounded-full ${
-              isSelected ? 'bg-emerald-800' : 'bg-stone-300'
-            }`}
+            className={`size-2 shrink-0 rounded-full ${selectedDotBackground}`}
           />
-          <span
-            className={`truncate text-sm ${
-              isSelected ? 'font-semibold text-emerald-950' : 'font-medium text-slate-800'
-            }`}
-          >
-            {list.name}
-          </span>
-          {list.isSharedWithMe && (
-            <span className="shrink-0 text-[11px] font-semibold text-slate-600">
-              Shared
-            </span>
-          )}
+          <span className="workspace-list-name">{list.name}</span>
+          {list.isSharedWithMe && <span className="workspace-shared-label">Shared</span>}
         </span>
 
-        <span
-          aria-label={countLabel}
-          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
-            isSelected ? 'bg-emerald-900 text-white' : 'bg-stone-200/80 text-slate-700'
-          }`}
-        >
+        <span aria-label={countLabel} className="workspace-list-count">
           {list.openItemCount === null ? '—' : list.openItemCount}
         </span>
       </button>

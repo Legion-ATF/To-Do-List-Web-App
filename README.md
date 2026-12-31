@@ -20,6 +20,16 @@ A responsive to-do list app with email/password accounts, personal lists and ser
 
 PostgreSQL Row Level Security (RLS) enforces ownership. The browser UI is not the security boundary.
 
+## Interface
+
+The workspace is designed for desktop and mobile rather than simply shrinking the desktop layout:
+
+- Desktop uses a persistent list-navigation rail and a centred task workspace.
+- Mobile uses a compact header and an accessible slide-in list drawer with keyboard dismissal and focus restoration.
+- Task creation, search, sorting, filters and task actions reflow for touch-sized controls on narrow screens.
+- Light and dark themes share the same design tokens across the workspace and authentication screens.
+- Reduced-motion preferences are respected.
+
 ## Stack and hosting
 
 | Area | Technology |

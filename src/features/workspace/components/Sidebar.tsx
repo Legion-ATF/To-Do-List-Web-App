@@ -99,7 +99,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
     <>
       <aside
         aria-label="Workspace lists"
-        className="hidden w-72 shrink-0 border-r border-stone-200 bg-white p-4 md:block"
+        className="workspace-sidebar workspace-sidebar--desktop hidden w-72 shrink-0 border-r p-4 md:block"
       >
         {children}
       </aside>
@@ -108,7 +108,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
         <div className="fixed inset-0 z-40 flex md:hidden" ref={drawerOverlayRef}>
           <button
             aria-label="Close lists navigation"
-            className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-slate-950/45 backdrop-blur-sm"
             onClick={onCloseMobile}
             tabIndex={-1}
             type="button"
@@ -116,23 +116,23 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
           <aside
             aria-label="Workspace lists"
             aria-modal="true"
-            className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-stone-200 bg-white p-4 shadow-xl"
+            className="workspace-sidebar workspace-sidebar--drawer"
             id={id}
             ref={drawerRef}
             role="dialog"
             tabIndex={-1}
           >
-            <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-3">
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-600">
-                Navigation
+            <div className="mb-4 flex items-center justify-between border-b border-stone-100 pb-3">
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">
+                Your workspace
               </span>
               <button
                 aria-label="Close lists navigation"
-                className="grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-stone-100 hover:text-slate-900"
+                className="app-icon-button"
                 onClick={onCloseMobile}
                 type="button"
               >
-                <span aria-hidden="true">✕</span>
+                <span aria-hidden="true">×</span>
               </button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>

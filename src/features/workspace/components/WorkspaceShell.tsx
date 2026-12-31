@@ -64,7 +64,7 @@ function WorkspaceAlerts({
   statusNotice: string | null
 }) {
   return (
-    <>
+    <div className="workspace-alerts">
       {signOutError && (
         <p
           className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
@@ -82,7 +82,7 @@ function WorkspaceAlerts({
           {statusNotice}
         </p>
       )}
-    </>
+    </div>
   )
 }
 
@@ -108,8 +108,8 @@ function WorkspaceMainArea({
   renderSelectedList,
 }: WorkspaceMainAreaProps) {
   return (
-    <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8" id="main-content">
-      <div className="space-y-4">
+    <main className="workspace-main" id="main-content">
+      <div className="workspace-content">
         <WorkspaceAlerts signOutError={signOutError} statusNotice={statusNotice} />
         {selectedList && renderSelectedList ? (
           renderSelectedList(selectedList)
@@ -157,10 +157,7 @@ export function WorkspaceShell({
   const { sharingList, requestSharing, closeSharing } = useSharingDialog(closeMobileNav)
 
   return (
-    <div
-      className="flex min-h-screen flex-col bg-stone-50 text-slate-900"
-      data-workspace-shell
-    >
+    <div className="app-shell" data-workspace-shell>
       <WorkspaceHeader
         isMobileNavOpen={isMobileNavOpen}
         isSigningOut={isSigningOut}
@@ -170,7 +167,7 @@ export function WorkspaceShell({
         userEmail={userEmail}
       />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1">
+      <div className="workspace-frame">
         <Sidebar
           id={sidebarId}
           isMobileOpen={isMobileNavOpen}

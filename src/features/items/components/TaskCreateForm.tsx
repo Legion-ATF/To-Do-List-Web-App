@@ -4,6 +4,9 @@ import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskText } from '../validation'
 import { DueDateField } from './DueDateField'
 
+const taskCreateErrorClassName =
+  'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800'
+
 interface TaskCreateFormProps {
   disabled?: boolean
   onCreateTask: (text: string, dueDate?: string) => Promise<TaskMutationResult>
@@ -51,15 +54,15 @@ export function TaskCreateForm({
   }
 
   return (
-    <form className="space-y-2" noValidate onSubmit={(e) => void handleSubmit(e)}>
-      <label className="block text-sm font-medium text-slate-800" htmlFor={inputId}>
+    <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+      <label className="task-create-label" htmlFor={inputId}>
         Add a task
       </label>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="task-create-row">
         <input
           aria-describedby={error ? errorId : undefined}
           aria-invalid={Boolean(error)}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 disabled:bg-stone-100"
+          className="task-create-input"
           disabled={disabled || isSubmitting}
           id={inputId}
           maxLength={MAX_TASK_TEXT_LENGTH + 10}
@@ -72,7 +75,7 @@ export function TaskCreateForm({
           value={text}
         />
         <button
-          className="min-h-11 shrink-0 rounded-xl bg-emerald-950 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
+          className="task-create-submit"
           disabled={disabled || isSubmitting}
           type="submit"
         >
@@ -86,11 +89,7 @@ export function TaskCreateForm({
         value={dueDate}
       />
       {error && (
-        <p
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-          id={errorId}
-          role="alert"
-        >
+        <p className={taskCreateErrorClassName} id={errorId} role="alert">
           {error}
         </p>
       )}
