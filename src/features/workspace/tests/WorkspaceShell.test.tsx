@@ -291,7 +291,9 @@ describe('Workspace keyboard focus management', () => {
     expect(closeButton).toHaveFocus()
 
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Choose a list' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('dialog', { name: 'Choose a list' }),
+    ).not.toBeInTheDocument()
     expect(changeListButton).toHaveFocus()
   })
 })
