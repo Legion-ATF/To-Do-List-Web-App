@@ -193,7 +193,8 @@ select:focus-visible {
   --app-border: #e3eae5;
   --app-border-strong: #d5dfd8;
   --app-text: #17251f;
-  --app-muted: #718078;
+  --app-muted: #5c6b63;
+  --app-on-brand: #ffffff;
   --app-brand: #176b55;
   --app-brand-strong: #115541;
   --app-brand-soft: #e9f4ee;
@@ -212,6 +213,7 @@ select:focus-visible {
   --app-text: #edf5f0;
   --app-muted: #a9b8ae;
   --app-brand: #66c7a2;
+  --app-on-brand: #0d1b15;
   --app-brand-strong: #8addb9;
   --app-brand-soft: #203a2e;
   --app-danger: #f08d95;
@@ -394,7 +396,7 @@ body {
   border-radius: 10px;
   background: var(--app-brand);
   padding: 0 11px;
-  color: #ffffff;
+  color: var(--app-on-brand);
   font-size: 12px;
   font-weight: 700;
   transition:
@@ -477,7 +479,7 @@ body {
 
 .workspace-list-item.is-selected .workspace-list-count {
   background: var(--app-brand);
-  color: white;
+  color: var(--app-on-brand);
 }
 
 .workspace-list-actions {
@@ -646,7 +648,7 @@ body {
   border-radius: 11px;
   background: var(--app-brand);
   padding: 0 17px;
-  color: #ffffff;
+  color: var(--app-on-brand);
   font-size: 12px;
   font-weight: 750;
   transition:
@@ -1002,6 +1004,7 @@ body {
   min-height: 46px;
   border-radius: 11px;
   background: var(--app-brand);
+  color: var(--app-on-brand);
 }
 
 .auth-card button[type='submit']:hover {
