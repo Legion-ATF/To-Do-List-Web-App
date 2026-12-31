@@ -29,8 +29,9 @@ function useSheetFocus(
     const trigger = triggerRef.current
     const previousFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const focusable =
-      sheetRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    const focusable = sheetRef.current?.querySelectorAll<HTMLElement>(
+      FOCUSABLE_SELECTOR,
+    )
     focusable?.[0]?.focus()
 
     function onKeyDown(event: KeyboardEvent) {
