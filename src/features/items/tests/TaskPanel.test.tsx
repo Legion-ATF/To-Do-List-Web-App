@@ -138,7 +138,9 @@ describe('TaskPanel CRUD and completion workflows', () => {
 })
 
 describe('TaskPanel filters and bulk cleanup', () => {
-  it('filters all, open and completed tasks without changing the source list', async () => {
+  it(
+    'filters all, open and completed tasks without changing the source list',
+    async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
 
