@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import type { WorkspaceListItem, WorkspaceListsStatus } from '../types'
 
 interface MobileListSwitcherProps {
@@ -16,6 +17,64 @@ interface MobileListSheetProps extends MobileListSwitcherProps {
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function useSheetFocus(
+  isOpen: boolean,
+  triggerRef: RefObject<HTMLButtonElement | null>,
+  sheetRef: RefObject<HTMLDivElement | null>,
+) {
+  useEffect(() => {
+    if (!isOpen) return
+    const trigger = triggerRef.current
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const focusable =
+      sheetRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    focusable?.[0]?.focus()
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        return
+      }
+      if (event.key !== 'Tab' || !sheetRef.current) return
+
+      const items = Array.from(
+        sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      )
+      if (items.length === 0) {
+        event.preventDefault()
+        sheetRef.current.focus()
+        return
+      }
+
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          !sheetRef.current.contains(document.activeElement))
+      ) {
+        event.preventDefault()
+        last.focus()
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          !sheetRef.current.contains(document.activeElement))
+      ) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      if (previousFocus?.isConnected) previousFocus.focus()
+      else trigger?.focus()
+    }
+  }, [isOpen, sheetRef, triggerRef])
+}
 
 function MobileListSheet({
   lists,
@@ -124,58 +183,7 @@ export function MobileListSwitcher({
   const sheetRef = useRef<HTMLDivElement>(null)
   const selectedList = lists.find((list) => list.id === selectedListId)
 
-  useEffect(() => {
-    if (!isOpen) return
-    const trigger = triggerRef.current
-    const previousFocus =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
-    const focusable =
-      sheetRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-    focusable?.[0]?.focus()
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setIsOpen(false)
-        return
-      }
-      if (event.key !== 'Tab' || !sheetRef.current) return
-
-      const items = Array.from(
-        sheetRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      )
-      if (items.length === 0) {
-        event.preventDefault()
-        sheetRef.current.focus()
-        return
-      }
-
-      const first = items[0]
-      const last = items[items.length - 1]
-      if (
-        event.shiftKey &&
-        (document.activeElement === first ||
-          !sheetRef.current.contains(document.activeElement))
-      ) {
-        event.preventDefault()
-        last.focus()
-      } else if (
-        !event.shiftKey &&
-        (document.activeElement === last ||
-          !sheetRef.current.contains(document.activeElement))
-      ) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      if (previousFocus?.isConnected) previousFocus.focus()
-      else trigger?.focus()
-    }
-  }, [isOpen])
+  useSheetFocus(isOpen, triggerRef, sheetRef)
 
   function chooseList(listId: string) {
     onSelectList(listId)
