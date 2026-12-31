@@ -13,6 +13,7 @@ interface TodoItemRow {
   text: string
   is_done: boolean
   position: number
+  due_date: string | null
   created_at: string
   updated_at: string
 }
@@ -21,6 +22,7 @@ export interface CreateTodoItemInput {
   listId: string
   text: string
   position?: number
+  dueDate?: string | null
 }
 
 export interface GetTodoItemsInput {
@@ -31,6 +33,8 @@ export interface EditTodoItemInput {
   listId: string
   itemId: string
   text: string
+  /** Omit to leave unchanged; null clears it. */
+  dueDate?: string | null
 }
 
 export interface ToggleTodoItemInput {
@@ -55,9 +59,25 @@ function mapTodoItem(row: TodoItemRow): TodoItem {
     text: row.text,
     isDone: row.is_done,
     position: row.position,
+    dueDate: row.due_date ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
+}
+
+/** Accepts only real calendar days within the database constraint. */
+function isValidDueDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < '1900-01-01') return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value)
+}
+
+function isValidNewItem(input: CreateTodoItemInput, text: string): boolean {
+  if (!input.listId || !text || text.length > 500) return false
+  if (input.dueDate && !isValidDueDate(input.dueDate)) return false
+
+  const { position } = input
+  return position === undefined || (Number.isInteger(position) && position >= 0)
 }
 
 export async function createTodoItem(
@@ -69,13 +89,7 @@ export async function createTodoItem(
 
   const text = input.text.trim()
 
-  if (
-    !input.listId ||
-    !text ||
-    text.length > 500 ||
-    (input.position !== undefined &&
-      (!Number.isInteger(input.position) || input.position < 0))
-  ) {
+  if (!isValidNewItem(input, text)) {
     return repositoryFailure('VALIDATION_ERROR')
   }
 
@@ -86,6 +100,7 @@ export async function createTodoItem(
         list_id: input.listId,
         text,
         ...(input.position !== undefined && { position: input.position }),
+        ...(input.dueDate && { due_date: input.dueDate }),
       })
       .select('*')
       .single()
@@ -130,7 +145,7 @@ export async function getTodoItems(
   }
 }
 
-type TodoItemUpdate = Pick<Partial<TodoItemRow>, 'text' | 'is_done'>
+type TodoItemUpdate = Pick<Partial<TodoItemRow>, 'text' | 'is_done' | 'due_date'>
 
 async function updateTodoItemRecord(
   listId: string,
@@ -172,11 +187,20 @@ export async function editTodoItem(
 
   const text = input.text.trim()
 
-  if (!input.listId || !input.itemId || !text || text.length > 500) {
+  if (
+    !input.listId ||
+    !input.itemId ||
+    !text ||
+    text.length > 500 ||
+    (input.dueDate && !isValidDueDate(input.dueDate))
+  ) {
     return repositoryFailure('VALIDATION_ERROR')
   }
 
-  return updateTodoItemRecord(input.listId, input.itemId, { text })
+  return updateTodoItemRecord(input.listId, input.itemId, {
+    text,
+    ...(input.dueDate !== undefined && { due_date: input.dueDate }),
+  })
 }
 
 export async function toggleTodoItem(

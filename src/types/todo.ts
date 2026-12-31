@@ -12,6 +12,8 @@ export interface TodoItem {
   text: string
   isDone: boolean
   position: number
+  /** Date-only, YYYY-MM-DD. */
+  dueDate: string | null
   createdAt: string
   updatedAt: string
 }

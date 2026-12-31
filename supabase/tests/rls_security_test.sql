@@ -7,7 +7,7 @@
 
 BEGIN;
 
-SELECT extensions.plan(23);
+SELECT extensions.plan(26);
 
 -- ------------------------------------------------------------
 -- 1. Create two synthetic Auth users
@@ -195,6 +195,48 @@ SELECT extensions.throws_ok(
   'new row violates row-level security policy for table "todo_items"',
   'A cannot move item into B list'
 );
+
+-- Due dates: covered by the same ownership policies.
+UPDATE public.todo_items
+SET due_date = date '2027-01-15'
+WHERE id = 'aaaaaaaa-0000-4000-8000-000000000002';
+
+SELECT extensions.is(
+  (
+    SELECT due_date
+    FROM public.todo_items
+    WHERE id = 'aaaaaaaa-0000-4000-8000-000000000002'
+  ),
+  date '2027-01-15',
+  'A can set a due date on their own item'
+);
+
+SELECT extensions.throws_ok(
+  $$ UPDATE public.todo_items
+     SET due_date = date '1800-01-01'
+     WHERE id = 'aaaaaaaa-0000-4000-8000-000000000002' $$,
+  '23514',
+  NULL,
+  'Out-of-range due dates are rejected'
+);
+
+UPDATE public.todo_items
+SET due_date = date '2027-01-15'
+WHERE id = 'bbbbbbbb-0000-4000-8000-000000000002';
+
+RESET ROLE;
+
+SELECT extensions.is(
+  (
+    SELECT due_date
+    FROM public.todo_items
+    WHERE id = 'bbbbbbbb-0000-4000-8000-000000000002'
+  ),
+  NULL::date,
+  'A cannot set a due date on B item'
+);
+
+SET LOCAL ROLE authenticated;
 
 -- Test 11: A cannot update B's list.
 UPDATE public.todo_lists
