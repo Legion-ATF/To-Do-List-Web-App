@@ -40,3 +40,12 @@ export function validateTaskText(
     error: null,
   }
 }
+
+/** An edit may change the text, the due date, or both. */
+export function validateTaskEdit(
+  rawText: string,
+  previousText: string,
+  dueDateChanged: boolean,
+): TaskTextValidation {
+  return validateTaskText(rawText, dueDateChanged ? undefined : previousText)
+}

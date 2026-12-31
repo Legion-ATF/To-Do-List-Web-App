@@ -2,10 +2,11 @@ import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskText } from '../validation'
+import { DueDateField } from './DueDateField'
 
 interface TaskCreateFormProps {
   disabled?: boolean
-  onCreateTask: (text: string) => Promise<TaskMutationResult>
+  onCreateTask: (text: string, dueDate?: string) => Promise<TaskMutationResult>
   onSuccessNotice: (message: string) => void
 }
 
@@ -17,6 +18,7 @@ export function TaskCreateForm({
   const inputId = useId()
   const errorId = useId()
   const [text, setText] = useState('')
+  const [dueDate, setDueDate] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -33,12 +35,13 @@ export function TaskCreateForm({
     setError(null)
     setIsSubmitting(true)
     try {
-      const result = await onCreateTask(validation.normalizedText)
+      const result = await onCreateTask(validation.normalizedText, dueDate || undefined)
       if (result.error) {
         setError(result.error)
         return
       }
       setText('')
+      setDueDate('')
       onSuccessNotice('Task added.')
     } catch {
       setError('Unable to add task. Please try again.')
@@ -76,6 +79,12 @@ export function TaskCreateForm({
           {isSubmitting ? 'Adding task…' : 'Add task'}
         </button>
       </div>
+      <DueDateField
+        disabled={disabled || isSubmitting}
+        label="Due date (optional)"
+        onChange={setDueDate}
+        value={dueDate}
+      />
       {error && (
         <p
           className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"

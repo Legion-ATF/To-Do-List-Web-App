@@ -44,6 +44,7 @@ const itemRow = {
   text: 'Prepare report',
   is_done: false,
   position: 1,
+  due_date: null,
   created_at: '2026-12-01T10:00:00Z',
   updated_at: '2026-12-01T10:00:00Z',
 }
@@ -70,6 +71,7 @@ describe('Todo item creation', () => {
       text: 'Prepare report',
       isDone: false,
       position: 1,
+      dueDate: null,
       createdAt: itemRow.created_at,
       updatedAt: itemRow.updated_at,
     })

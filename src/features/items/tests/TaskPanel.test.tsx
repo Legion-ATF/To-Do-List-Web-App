@@ -19,10 +19,10 @@ function createHarnessActions(
   clearError: string | null,
 ): TaskActions {
   return {
-    onCreateTask: async (text) => {
+    onCreateTask: async (text, dueDate) => {
       setTasks((current) => [
         ...current,
-        { id: `task-${current.length + 1}`, text, isDone: false },
+        { id: `task-${current.length + 1}`, text, isDone: false, dueDate },
       ])
       return { error: null }
     },
@@ -30,9 +30,13 @@ function createHarnessActions(
       setTasks((current) => current.filter((item) => item.id !== taskId))
       return { error: null }
     },
-    onEditTask: async (taskId, text) => {
+    onEditTask: async (taskId, text, dueDate) => {
       setTasks((current) =>
-        current.map((item) => (item.id === taskId ? { ...item, text } : item)),
+        current.map((item) =>
+          item.id === taskId
+            ? { ...item, text, ...(dueDate !== undefined && { dueDate }) }
+            : item,
+        ),
       )
       return { error: null }
     },
@@ -260,5 +264,22 @@ describe('TaskPanel deletion and loading states', () => {
 
     rerender(<TaskPanelHarness initialTasks={[]} status="unavailable" />)
     expect(screen.getByText(/Issue #3/)).toBeVisible()
+  })
+})
+
+describe('TaskPanel due dates', () => {
+  it('sets a due date on a new task, then clears it', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness initialTasks={[]} />)
+
+    await user.type(screen.getByLabelText('Add a task'), 'File taxes')
+    await user.type(screen.getByLabelText('Due date (optional)'), '2000-01-01')
+    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    expect(screen.getByText(/Overdue/)).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Edit "File taxes"' }))
+    await user.click(screen.getByRole('button', { name: 'Clear due date' }))
+    await user.click(screen.getByRole('button', { name: 'Save task' }))
+    expect(screen.queryByText(/Overdue/)).not.toBeInTheDocument()
   })
 })

@@ -32,6 +32,7 @@
           text: string
           is_done: boolean
           position: number
+          due_date: string | null
           created_at: string
           updated_at: string
         }
@@ -41,6 +42,7 @@
           text: string
           is_done?: boolean
           position?: number
+          due_date?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -50,6 +52,7 @@
           text?: string
           is_done?: boolean
           position?: number
+          due_date?: string | null
           created_at?: string
           updated_at?: string
         }
