@@ -54,7 +54,7 @@ function inertDialogBackground(overlay: HTMLDivElement | null) {
     const parent: HTMLElement = current.parentElement
     for (const child of Array.from(parent.children)) {
       if (child instanceof HTMLElement && child !== current) {
-        inertedSiblings.push({ element: child, wasInert: child.inert })
+        inertedSiblings.push({ element: child, wasInert: Boolean(child.inert) })
         child.inert = true
       }
     }
