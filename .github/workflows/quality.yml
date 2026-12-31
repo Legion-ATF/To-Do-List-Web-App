@@ -53,8 +53,7 @@ jobs:
           if [ ${#changed_files[@]} -eq 0 ]; then
             echo "No Prettier-covered files changed."
           else
-            npx prettier --write "${changed_files[@]}"
-            git diff -- src/features/workspace/tests/WorkspaceShell.test.tsx
+            npx prettier --check "${changed_files[@]}"
           fi
 
       - name: Type-check
