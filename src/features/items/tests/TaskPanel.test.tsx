@@ -1,15 +1,55 @@
 import { useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TaskPanel } from '../components/TaskPanel'
-import type { TaskItem, TaskListStatus } from '../types'
+import type { TaskActions, TaskItem, TaskListStatus } from '../types'
 
 interface TaskHarnessProps {
   initialTasks?: TaskItem[]
   status?: TaskListStatus
   errorMessage?: string | null
   onRetryTasks?: () => void
+  clearError?: string | null
+}
+
+function createHarnessActions(
+  setTasks: Dispatch<SetStateAction<TaskItem[]>>,
+  clearError: string | null,
+): TaskActions {
+  return {
+    onCreateTask: async (text) => {
+      setTasks((current) => [
+        ...current,
+        { id: `task-${current.length + 1}`, text, isDone: false },
+      ])
+      return { error: null }
+    },
+    onDeleteTask: async (taskId) => {
+      setTasks((current) => current.filter((item) => item.id !== taskId))
+      return { error: null }
+    },
+    onEditTask: async (taskId, text) => {
+      setTasks((current) =>
+        current.map((item) => (item.id === taskId ? { ...item, text } : item)),
+      )
+      return { error: null }
+    },
+    onClearCompletedTasks: async () => {
+      if (clearError) return { error: clearError }
+      setTasks((current) => current.filter((item) => !item.isDone))
+      return { error: null }
+    },
+    onToggleTask: async (taskId, nextDone) => {
+      setTasks((current) =>
+        current.map((item) =>
+          item.id === taskId ? { ...item, isDone: nextDone } : item,
+        ),
+      )
+      return { error: null }
+    },
+  }
 }
 
 function TaskPanelHarness({
@@ -20,40 +60,18 @@ function TaskPanelHarness({
   status = 'ready',
   errorMessage = null,
   onRetryTasks,
+  clearError = null,
 }: TaskHarnessProps) {
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks)
+  const actions = createHarnessActions(setTasks, clearError)
   const openCount = tasks.filter((item) => !item.isDone).length
 
   return (
     <TaskPanel
+      {...actions}
       errorMessage={errorMessage}
       listName="Work"
-      onCreateTask={async (text) => {
-        setTasks((current) => [
-          ...current,
-          { id: `task-${current.length + 1}`, text, isDone: false },
-        ])
-        return { error: null }
-      }}
-      onDeleteTask={async (taskId) => {
-        setTasks((current) => current.filter((item) => item.id !== taskId))
-        return { error: null }
-      }}
-      onEditTask={async (taskId, text) => {
-        setTasks((current) =>
-          current.map((item) => (item.id === taskId ? { ...item, text } : item)),
-        )
-        return { error: null }
-      }}
       onRetryTasks={onRetryTasks}
-      onToggleTask={async (taskId, nextDone) => {
-        setTasks((current) =>
-          current.map((item) =>
-            item.id === taskId ? { ...item, isDone: nextDone } : item,
-          ),
-        )
-        return { error: null }
-      }}
       openItemCount={status === 'ready' ? openCount : null}
       status={status}
       tasks={tasks}
@@ -61,7 +79,7 @@ function TaskPanelHarness({
   )
 }
 
-describe('TaskPanel CRUD and completion workflows', () => {
+describe('TaskPanel create, edit and completion workflows', () => {
   it('validates and creates a task and updates the open-task count', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
@@ -107,16 +125,95 @@ describe('TaskPanel CRUD and completion workflows', () => {
     expect(screen.getByText('1 open task')).toBeVisible()
 
     await user.click(
-      screen.getByRole('checkbox', { name: 'Mark "Draft project outline" as complete' }),
+      screen.getByRole('checkbox', {
+        name: 'Mark "Draft project outline" as complete',
+      }),
     )
     expect(screen.getByText('0 open tasks')).toBeVisible()
 
     await user.click(
-      screen.getByRole('checkbox', { name: 'Reopen "Draft project outline"' }),
+      screen.getByRole('checkbox', {
+        name: 'Reopen "Draft project outline"',
+      }),
     )
     expect(screen.getByText('1 open task')).toBeVisible()
   })
+})
 
+describe('TaskPanel filtering and bulk cleanup', () => {
+  it('filters tasks by All, Open, and Done', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness />)
+
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: /^Open$/ }))
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Open$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(screen.getByRole('button', { name: /^Done$/ }))
+    expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: /^All$/ }))
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+  })
+
+  it('confirms before clearing completed tasks and keeps open tasks intact', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness />)
+
+    await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
+    const dialog = screen.getByRole('dialog', {
+      name: 'Clear completed tasks?',
+    })
+    expect(dialog).toHaveTextContent('Permanently delete all 1 completed task')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
+    const confirmDialog = screen.getByRole('dialog', {
+      name: 'Clear completed tasks?',
+    })
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: 'Clear completed' }),
+    )
+
+    expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('1 completed task cleared.')
+    expect(
+      screen.queryByRole('button', { name: 'Clear completed (1)' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('keeps the clear dialog open and reports a failed bulk delete', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness clearError="Could not delete completed tasks." />)
+
+    await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
+    const dialog = screen.getByRole('dialog', {
+      name: 'Clear completed tasks?',
+    })
+    await user.click(within(dialog).getByRole('button', { name: 'Clear completed' }))
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Could not delete completed tasks.',
+    )
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+    expect(dialog).toBeInTheDocument()
+  })
+})
+
+describe('TaskPanel deletion and loading states', () => {
   it('requires confirmation before deleting a task and updates counts', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
@@ -138,9 +235,7 @@ describe('TaskPanel CRUD and completion workflows', () => {
     expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
     expect(screen.getByText('0 open tasks')).toBeVisible()
   })
-})
 
-describe('TaskPanel states', () => {
   it('renders loading, empty, error, and unavailable states distinctly', async () => {
     const user = userEvent.setup()
     const onRetry = vi.fn()

@@ -1,4 +1,4 @@
-﻿import { supabase } from '../lib/supabase'
+import { supabase } from '../lib/supabase'
 import type { TodoItem } from '../types/todo'
 import {
   mapRepositoryError,
@@ -42,6 +42,10 @@ export interface ToggleTodoItemInput {
 export interface DeleteTodoItemInput {
   listId: string
   itemId: string
+}
+
+export interface ClearCompletedTodoItemsInput {
+  listId: string
 }
 
 function mapTodoItem(row: TodoItemRow): TodoItem {
@@ -220,6 +224,39 @@ export async function deleteTodoItem(
     }
 
     return repositorySuccess(undefined)
+  } catch (error) {
+    return { data: null, error: mapRepositoryError(error) }
+  }
+}
+
+/**
+ * Deletes completed items from one list. The user's RLS policy remains the
+ * authority for which rows can actually be removed.
+ */
+export async function clearCompletedTodoItems(
+  input: ClearCompletedTodoItemsInput,
+): Promise<RepositoryResult<number>> {
+  if (!supabase) {
+    return repositoryFailure('CONFIGURATION_ERROR')
+  }
+
+  if (!input.listId) {
+    return repositoryFailure('VALIDATION_ERROR')
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('todo_items')
+      .delete()
+      .eq('list_id', input.listId)
+      .eq('is_done', true)
+      .select('id')
+
+    if (error) {
+      return { data: null, error: mapRepositoryError(error) }
+    }
+
+    return repositorySuccess(data?.length ?? 0)
   } catch (error) {
     return { data: null, error: mapRepositoryError(error) }
   }

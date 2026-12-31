@@ -3,6 +3,7 @@ import { TaskPanel } from './TaskPanel'
 import type { TaskItem, TaskListStatus, TaskMutationResult } from '../types'
 import type { WorkspaceListItem } from '../../workspace/types'
 import {
+  clearCompletedTodoItems,
   createTodoItem,
   deleteTodoItem,
   editTodoItem,
@@ -108,6 +109,14 @@ export function SelectedListTasks({ list, onListsChanged }: SelectedListTasksPro
     return { error: null }
   }
 
+  async function handleClearCompletedTasks(): Promise<TaskMutationResult> {
+    const result = await clearCompletedTodoItems({ listId: list.id })
+    if (result.error) return { error: result.error.message }
+
+    await refreshAfterMutation()
+    return { error: null }
+  }
+
   return (
     <TaskPanel
       errorMessage={errorMessage}
@@ -115,6 +124,7 @@ export function SelectedListTasks({ list, onListsChanged }: SelectedListTasksPro
       onCreateTask={handleCreateTask}
       onDeleteTask={handleDeleteTask}
       onEditTask={handleEditTask}
+      onClearCompletedTasks={handleClearCompletedTasks}
       onRetryTasks={() => void reloadTasks()}
       onToggleTask={handleToggleTask}
       openItemCount={list.openItemCount}
