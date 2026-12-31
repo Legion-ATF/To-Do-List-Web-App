@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { TaskPanel } from '../components/TaskPanel'
-import type { TaskItem, TaskListStatus } from '../types'
+import type { TaskActions, TaskItem, TaskListStatus } from '../types'
 
 interface TaskHarnessProps {
   initialTasks?: TaskItem[]
@@ -11,6 +12,44 @@ interface TaskHarnessProps {
   errorMessage?: string | null
   onRetryTasks?: () => void
   clearError?: string | null
+}
+
+function createHarnessActions(
+  setTasks: Dispatch<SetStateAction<TaskItem[]>>,
+  clearError: string | null,
+): TaskActions {
+  return {
+    onCreateTask: async (text) => {
+      setTasks((current) => [
+        ...current,
+        { id: `task-${current.length + 1}`, text, isDone: false },
+      ])
+      return { error: null }
+    },
+    onDeleteTask: async (taskId) => {
+      setTasks((current) => current.filter((item) => item.id !== taskId))
+      return { error: null }
+    },
+    onEditTask: async (taskId, text) => {
+      setTasks((current) =>
+        current.map((item) => (item.id === taskId ? { ...item, text } : item)),
+      )
+      return { error: null }
+    },
+    onClearCompletedTasks: async () => {
+      if (clearError) return { error: clearError }
+      setTasks((current) => current.filter((item) => !item.isDone))
+      return { error: null }
+    },
+    onToggleTask: async (taskId, nextDone) => {
+      setTasks((current) =>
+        current.map((item) =>
+          item.id === taskId ? { ...item, isDone: nextDone } : item,
+        ),
+      )
+      return { error: null }
+    },
+  }
 }
 
 function TaskPanelHarness({
@@ -24,43 +63,15 @@ function TaskPanelHarness({
   clearError = null,
 }: TaskHarnessProps) {
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks)
+  const actions = createHarnessActions(setTasks, clearError)
   const openCount = tasks.filter((item) => !item.isDone).length
 
   return (
     <TaskPanel
+      {...actions}
       errorMessage={errorMessage}
       listName="Work"
-      onCreateTask={async (text) => {
-        setTasks((current) => [
-          ...current,
-          { id: `task-${current.length + 1}`, text, isDone: false },
-        ])
-        return { error: null }
-      }}
-      onDeleteTask={async (taskId) => {
-        setTasks((current) => current.filter((item) => item.id !== taskId))
-        return { error: null }
-      }}
-      onEditTask={async (taskId, text) => {
-        setTasks((current) =>
-          current.map((item) => (item.id === taskId ? { ...item, text } : item)),
-        )
-        return { error: null }
-      }}
       onRetryTasks={onRetryTasks}
-      onClearCompletedTasks={async () => {
-        if (clearError) return { error: clearError }
-        setTasks((current) => current.filter((item) => !item.isDone))
-        return { error: null }
-      }}
-      onToggleTask={async (taskId, nextDone) => {
-        setTasks((current) =>
-          current.map((item) =>
-            item.id === taskId ? { ...item, isDone: nextDone } : item,
-          ),
-        )
-        return { error: null }
-      }}
       openItemCount={status === 'ready' ? openCount : null}
       status={status}
       tasks={tasks}
