@@ -55,16 +55,24 @@ export function WorkspaceEmptyState({
       <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
         {listsStatus === 'unavailable'
           ? 'Your workspace is ready'
-          : hasLists
-            ? 'Select a list to view tasks'
-            : 'No lists created yet'}
+          : listsStatus === 'loading'
+            ? 'Loading your lists…'
+            : listsStatus === 'error'
+              ? 'Unable to load your lists'
+              : hasLists
+                ? 'Select a list to view tasks'
+                : 'No lists created yet'}
       </h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
         {listsStatus === 'unavailable'
           ? 'Your authenticated session is active. Personal lists and tasks will appear here once the typed Supabase data layer (Issue #3) is integrated.'
-          : hasLists
-            ? 'Choose a list from the sidebar to review its tasks, rename it, or manage your open items.'
-            : 'Organize your work by creating your first to-do list.'}
+          : listsStatus === 'loading'
+            ? 'Your personal lists are being loaded.'
+            : listsStatus === 'error'
+              ? 'Your lists could not be loaded. Use the retry action in the sidebar to try again.'
+              : hasLists
+                ? 'Choose a list from the sidebar to review its tasks, rename it, or manage your open items.'
+                : 'Organize your work by creating your first to-do list.'}
       </p>
       {canCreate && !hasLists && listsStatus === 'ready' && (
         <button
