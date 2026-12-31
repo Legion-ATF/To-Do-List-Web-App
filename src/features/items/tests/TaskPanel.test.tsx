@@ -131,19 +131,19 @@ describe('TaskPanel CRUD and completion workflows', () => {
     expect(screen.getByText('Draft project outline')).toBeVisible()
     expect(screen.getByText('Send weekly status')).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: 'Open', exact: true }))
+    await user.click(screen.getByRole('button', { name: /^Open$/ }))
     expect(screen.getByText('Draft project outline')).toBeVisible()
     expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Open', exact: true })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Open$/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
 
-    await user.click(screen.getByRole('button', { name: 'Done', exact: true }))
+    await user.click(screen.getByRole('button', { name: /^Done$/ }))
     expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
     expect(screen.getByText('Send weekly status')).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: 'All', exact: true }))
+    await user.click(screen.getByRole('button', { name: /^All$/ }))
     expect(screen.getByText('Draft project outline')).toBeVisible()
     expect(screen.getByText('Send weekly status')).toBeVisible()
   })
