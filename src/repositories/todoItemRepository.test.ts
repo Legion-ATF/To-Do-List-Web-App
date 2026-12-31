@@ -1,5 +1,6 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  clearCompletedTodoItems,
   createTodoItem,
   deleteTodoItem,
   editTodoItem,
@@ -212,5 +213,35 @@ describe('Todo item deletion', () => {
     expect(result).toEqual({ data: undefined, error: null })
     expect(query.eq).toHaveBeenNthCalledWith(1, 'list_id', 'list-1')
     expect(query.eq).toHaveBeenNthCalledWith(2, 'id', 'item-1')
+  })
+})
+
+describe('Clear completed todo items', () => {
+  it('deletes only completed rows in the requested list and returns the affected count', async () => {
+    const query = makeQuery({
+      data: [{ id: 'item-1' }, { id: 'item-2' }],
+      error: null,
+    })
+    query.select.mockResolvedValue({
+      data: [{ id: 'item-1' }, { id: 'item-2' }],
+      error: null,
+    })
+    mocks.from.mockReturnValue(query)
+
+    const result = await clearCompletedTodoItems({ listId: 'list-1' })
+
+    expect(result).toEqual({ data: 2, error: null })
+    expect(mocks.from).toHaveBeenCalledWith('todo_items')
+    expect(query.delete).toHaveBeenCalledOnce()
+    expect(query.eq).toHaveBeenNthCalledWith(1, 'list_id', 'list-1')
+    expect(query.eq).toHaveBeenNthCalledWith(2, 'is_done', true)
+    expect(query.select).toHaveBeenCalledWith('id')
+  })
+
+  it('rejects an empty list ID without querying Supabase', async () => {
+    const result = await clearCompletedTodoItems({ listId: '' })
+
+    expect(result.error?.code).toBe('VALIDATION_ERROR')
+    expect(mocks.from).not.toHaveBeenCalled()
   })
 })
