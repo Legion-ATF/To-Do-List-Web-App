@@ -73,7 +73,7 @@ function UnavailableLists() {
 function EmptyLists({
   canCreate,
   onCreateRequest,
-}: Pick<ListNavigationFeedbackProps, 'canCreate' | 'onCreateRequest'>) {
+}: Pick<ListNavigationProps, 'canCreate' | 'onCreateRequest'>) {
   return (
     <div className="rounded-xl border border-dashed border-stone-300 bg-stone-50/70 p-4 text-center">
       <p className="text-sm font-medium text-slate-800">No lists created yet</p>
