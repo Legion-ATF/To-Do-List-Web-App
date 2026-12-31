@@ -25,6 +25,12 @@
         }
         Relationships: []
       }
+      todo_list_members: {
+        Row: { list_id: string; user_id: string; email: string; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       todo_items: {
         Row: {
           id: string
@@ -69,6 +75,10 @@
     }
     Views: Record<string, never>
     Functions: {
+      share_todo_list: {
+        Args: { p_list_id: string; p_email: string }
+        Returns: string
+      }
       reorder_todo_items: {
         Args: { p_list_id: string; p_item_ids: string[] }
         Returns: undefined

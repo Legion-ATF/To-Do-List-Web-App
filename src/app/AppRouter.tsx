@@ -47,6 +47,7 @@ function WorkspacePage() {
         id: list.id,
         name: list.name,
         openItemCount: list.openItemCount,
+        isSharedWithMe: list.ownerId !== user?.id,
       }))
       setLists(nextLists)
       setListsStatus('ready')
@@ -56,7 +57,7 @@ function WorkspacePage() {
           : (nextLists[0]?.id ?? null),
       )
     },
-    [],
+    [user?.id],
   )
 
   const refreshLists = useCallback(async () => {
@@ -127,6 +128,8 @@ function WorkspacePage() {
         <SelectedListTasks key={list.id} list={list} onListsChanged={refreshLists} />
       )}
       onSignOut={handleSignOut}
+      onLeftList={() => void refreshLists()}
+      userId={user?.id}
       selectedListId={selectedListId}
       userEmail={user?.email ?? ''}
     />
