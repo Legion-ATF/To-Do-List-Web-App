@@ -126,13 +126,9 @@ function MobileListSheet({
             Your lists could not be loaded. Try again in a moment.
           </p>
         ) : status === 'unavailable' ? (
-          <p className="mobile-list-sheet-message">
-            List storage is not connected yet.
-          </p>
+          <p className="mobile-list-sheet-message">List storage is not connected yet.</p>
         ) : lists.length === 0 ? (
-          <p className="mobile-list-sheet-message">
-            You haven't created a list yet.
-          </p>
+          <p className="mobile-list-sheet-message">You haven't created a list yet.</p>
         ) : (
           <ul aria-label="Available lists" className="mobile-list-sheet-options">
             {lists.map((list) => (
@@ -158,11 +154,7 @@ function MobileListSheet({
           </ul>
         )}
         {canCreate && (
-          <button
-            className="mobile-list-create"
-            onClick={onCreateRequest}
-            type="button"
-          >
+          <button className="mobile-list-create" onClick={onCreateRequest} type="button">
             <span aria-hidden="true">＋</span> Create a new list
           </button>
         )}
