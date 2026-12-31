@@ -45,3 +45,25 @@ After the Vercel production domain and preview-domain pattern are known, configu
 ## What this repository change does not do
 
 The `vercel.json` file configures SPA route fallback. It does not create or connect a Vercel project, add environment variables, configure the organization's billing/team, create Supabase projects, or publish a deployment. Those steps require authorized access to the team's Vercel and Supabase accounts.
+
+## Redeploy and rollback
+
+### Redeploy an approved change
+
+1. Merge the approved change into `main`.
+2. Confirm the Vercel deployment is associated with the expected Git commit.
+3. Wait for the production deployment to complete successfully.
+4. Open the public HTTPS URL and smoke-test sign-in, session restoration, list CRUD, task CRUD and direct refresh on `/app`.
+5. Record the deployment URL, commit SHA and smoke-test result in issue #6.
+
+For a configuration-only change (for example, an environment variable or Auth redirect update), apply it in the provider settings and trigger a new deployment so the production build uses the intended configuration. Never place secrets in GitHub commits or client-visible logs.
+
+### Roll back a frontend deployment
+
+1. Open the Vercel project's deployment history.
+2. Identify the last known-good Production deployment and confirm its commit SHA.
+3. Use the Vercel deployment controls to restore that known-good frontend deployment. If the provider does not offer a suitable rollback action, redeploy the known-good commit from GitHub.
+4. Verify the production URL and repeat the authentication and list/task smoke tests.
+5. Record the rolled-back deployment, commit SHA, reason and result in issue #6.
+
+A Vercel frontend rollback does **not** roll back Supabase schema changes or data. Do not attempt to reverse an applied database migration by redeploying an older frontend. Database changes should use a reviewed forward-fix migration; destructive rollback or data restoration requires a separately approved recovery plan and backup verification. Keep migrations backward-compatible with the currently deployed application during staged releases.

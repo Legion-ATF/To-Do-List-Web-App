@@ -135,4 +135,13 @@ A Blocker means data isolation, authentication, core persistence or production a
 
 ## Current execution status
 
-This document is a test plan, not evidence that the deployed acceptance tests have passed. The current repository has automated scaffold and component coverage. Complete the live, two-account and production sections only after issues #1–#6 are integrated and the preview/production environments are available. Record the actual outcomes in the execution table above before closing issue #7.
+This document is a test plan, not evidence that the deployed acceptance tests have passed. The application implementation for authentication, RLS, typed repositories, workspace/list management and task management is merged into `main`. CI has passed the unit/component, browser and local PostgreSQL RLS suites.
+
+The following release evidence is still outstanding:
+- Shared Team Legion Supabase migration and two-user Data API/RLS verification.
+- A configured Vercel Preview connected to the intended Supabase environment.
+- Live list/task persistence, refresh/count accuracy and cross-account checks on Preview.
+- Responsive/keyboard acceptance on the deployed application.
+- A Production deployment, final smoke tests and verified judge account.
+
+Complete the live and deployed sections only against the actual team environments. Record the deployment URL, commit SHA, masked test-account identifiers, date, outcome and evidence in the execution table above before closing issue #7. Never place credentials or tokens in this document or GitHub comments.
