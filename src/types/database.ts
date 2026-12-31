@@ -68,7 +68,12 @@
       }
     }
     Views: Record<string, never>
-    Functions: Record<string, never>
+    Functions: {
+      reorder_todo_items: {
+        Args: { p_list_id: string; p_item_ids: string[] }
+        Returns: undefined
+      }
+    }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }

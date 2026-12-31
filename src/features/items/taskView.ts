@@ -19,6 +19,8 @@ const byDueDate: Comparator = (a, b) =>
   (a.dueDate ?? '9999-99-99').localeCompare(b.dueDate ?? '9999-99-99')
 
 const comparators: Record<TaskSort, Comparator> = {
+  // The server already returns tasks in the saved order.
+  manual: () => 0,
   oldest: byCreated,
   newest: (a, b) => byCreated(b, a),
   alphabetical: byText,

@@ -6,6 +6,7 @@ import {
   deleteTodoItem,
   editTodoItem,
   getTodoItems,
+  reorderTodoItems,
   toggleTodoItem,
 } from '../../../repositories/todoItemRepository'
 
@@ -59,13 +60,15 @@ export function useListTasks(listId: string, onListsChanged: () => Promise<unkno
   }, [applyTaskResult, fetchTasks])
 
   /** Runs a write, then re-reads tasks and open counts from the server. */
+  const refresh = async () => applyTaskResult(await fetchTasks())
+
   async function mutate(
     write: PromiseLike<{ error: { message: string } | null }>,
   ): Promise<TaskMutationResult> {
     const { error } = await write
     if (error) return { error: error.message }
 
-    await Promise.all([reloadTasks(), onListsChanged()])
+    await Promise.all([refresh(), onListsChanged()])
     return { error: null }
   }
 
@@ -88,6 +91,15 @@ export function useListTasks(listId: string, onListsChanged: () => Promise<unkno
     handleToggleTask: (itemId: string, isDone: boolean) =>
       mutate(toggleTodoItem({ listId, itemId, isDone })),
     handleDeleteTask: (itemId: string) => mutate(deleteTodoItem({ listId, itemId })),
+    handleReorderTasks: async (itemIds: string[]) => {
+      // Show the new order immediately; a failed save re-reads the server order.
+      setTasks((current) =>
+        itemIds.flatMap((id) => current.filter((task) => task.id === id)),
+      )
+      const result = await mutate(reorderTodoItems({ listId, itemIds }))
+      if (result.error) await refresh()
+      return result
+    },
     handleClearCompletedTasks: () => mutate(clearCompletedTodoItems({ listId })),
   }
 }

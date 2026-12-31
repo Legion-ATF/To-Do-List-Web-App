@@ -2,6 +2,7 @@ import { useId, useRef } from 'react'
 import type { TaskSort } from '../types'
 
 const sortOptions: Array<{ value: TaskSort; label: string }> = [
+  { value: 'manual', label: 'My order' },
   { value: 'oldest', label: 'Oldest first' },
   { value: 'newest', label: 'Newest first' },
   { value: 'alphabetical', label: 'A to Z' },
