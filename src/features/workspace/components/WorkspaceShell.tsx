@@ -1,0 +1,167 @@
+import { useCallback, useId, useState } from 'react'
+import type {
+  WorkspaceListActions,
+  WorkspaceListItem,
+  WorkspaceListsStatus,
+} from '../types'
+import { ListNavigation } from './ListNavigation'
+import { Sidebar } from './Sidebar'
+import { WorkspaceDialogs } from './WorkspaceDialogs'
+import { WorkspaceEmptyState } from './WorkspaceEmptyState'
+import { WorkspaceHeader } from './WorkspaceHeader'
+
+export interface WorkspaceShellProps extends WorkspaceListActions {
+  userEmail: string
+  lists: WorkspaceListItem[]
+  listsStatus: WorkspaceListsStatus
+  listsErrorMessage?: string | null
+  selectedListId: string | null
+  onSelectList: (listId: string) => void
+  onSignOut: () => Promise<{ error: string | null }>
+}
+
+async function runSignOut(
+  onSignOut: WorkspaceShellProps['onSignOut'],
+  setIsSigningOut: (value: boolean) => void,
+  setSignOutError: (value: string | null) => void,
+) {
+  setSignOutError(null)
+  setIsSigningOut(true)
+  try {
+    const result = await onSignOut()
+    if (result.error) setSignOutError(result.error)
+  } finally {
+    setIsSigningOut(false)
+  }
+}
+
+function WorkspaceAlerts({
+  signOutError,
+  statusNotice,
+}: {
+  signOutError: string | null
+  statusNotice: string | null
+}) {
+  return (
+    <>
+      {signOutError && (
+        <p
+          className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
+          role="alert"
+        >
+          {signOutError}
+        </p>
+      )}
+      {statusNotice && (
+        <p
+          aria-live="polite"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900"
+          role="status"
+        >
+          {statusNotice}
+        </p>
+      )}
+    </>
+  )
+}
+
+export function WorkspaceShell({
+  userEmail,
+  lists,
+  listsStatus,
+  listsErrorMessage = null,
+  selectedListId,
+  onSelectList,
+  onSignOut,
+  onCreateList,
+  onRenameList,
+  onDeleteList,
+  onRetryLoad,
+}: WorkspaceShellProps) {
+  const sidebarId = useId()
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
+  const [isSigningOut, setIsSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState<string | null>(null)
+  const [statusNotice, setStatusNotice] = useState<string | null>(null)
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
+  const [renamingList, setRenamingList] = useState<WorkspaceListItem | null>(null)
+  const [deletingList, setDeletingList] = useState<WorkspaceListItem | null>(null)
+
+  const selectedList = lists.find((list) => list.id === selectedListId) ?? null
+  const canCreate = Boolean(onCreateList) && listsStatus !== 'unavailable'
+  const closeMobileNav = useCallback(() => setIsMobileNavOpen(false), [])
+
+  return (
+    <div
+      className="flex min-h-screen flex-col bg-stone-50 text-slate-900"
+      data-workspace-shell
+    >
+      <WorkspaceHeader
+        isMobileNavOpen={isMobileNavOpen}
+        isSigningOut={isSigningOut}
+        onSignOut={() => {
+          if (!isSigningOut) {
+            void runSignOut(onSignOut, setIsSigningOut, setSignOutError)
+          }
+        }}
+        onToggleMobileNav={() => setIsMobileNavOpen((open) => !open)}
+        sidebarId={sidebarId}
+        userEmail={userEmail}
+      />
+
+      <div className="mx-auto flex w-full max-w-7xl flex-1">
+        <Sidebar
+          id={sidebarId}
+          isMobileOpen={isMobileNavOpen}
+          onCloseMobile={closeMobileNav}
+        >
+          <ListNavigation
+            canCreate={canCreate}
+            canManage={Boolean(onRenameList || onDeleteList)}
+            errorMessage={listsErrorMessage}
+            lists={lists}
+            onCreateRequest={() => {
+              setIsMobileNavOpen(false)
+              setIsCreateOpen(true)
+            }}
+            onDeleteRequest={onDeleteList ? setDeletingList : undefined}
+            onRenameRequest={onRenameList ? setRenamingList : undefined}
+            onRetry={onRetryLoad}
+            onSelectList={(listId) => {
+              onSelectList(listId)
+              setIsMobileNavOpen(false)
+            }}
+            selectedListId={selectedListId}
+            status={listsStatus}
+          />
+        </Sidebar>
+
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
+          <div className="space-y-4">
+            <WorkspaceAlerts signOutError={signOutError} statusNotice={statusNotice} />
+            <WorkspaceEmptyState
+              canCreate={canCreate}
+              hasLists={lists.length > 0}
+              listsStatus={listsStatus}
+              onCreateRequest={() => setIsCreateOpen(true)}
+              selectedList={selectedList}
+            />
+          </div>
+        </main>
+      </div>
+
+      <WorkspaceDialogs
+        deletingList={deletingList}
+        isCreateOpen={isCreateOpen}
+        onCloseCreate={() => setIsCreateOpen(false)}
+        onCloseDelete={() => setDeletingList(null)}
+        onCloseRename={() => setRenamingList(null)}
+        onCreateList={onCreateList}
+        onDeleteList={onDeleteList}
+        onNotice={setStatusNotice}
+        onRenameList={onRenameList}
+        renamingList={renamingList}
+      />
+    </div>
+  )
+}

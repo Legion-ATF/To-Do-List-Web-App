@@ -93,7 +93,8 @@ describe('auth session handling', () => {
     })
 
     renderWithAuth(<AppRouter />)
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+    await user.click(await screen.findByRole('button', { name: 'Account menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible()
     expect(mocks.signOut).toHaveBeenCalledOnce()

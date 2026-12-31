@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { navigate, RouteLink, usePathname } from './navigation'
 import { AuthForm } from '../features/auth/components/AuthForm'
 import {
@@ -6,20 +6,19 @@ import {
   PublicOnlyRoute,
 } from '../features/auth/components/ProtectedRoute'
 import { useAuth } from '../features/auth/hooks/AuthProvider'
+import { WorkspaceShell } from '../features/workspace/components/WorkspaceShell'
+import type {
+  WorkspaceListItem,
+  WorkspaceListsStatus,
+  WorkspaceMutationResult,
+} from '../features/workspace/types'
+import {
+  createTodoList,
+  deleteTodoList,
+  getTodoLists,
+  renameTodoList,
+} from '../repositories/todoListRepository'
 
-const workspacePageClassName =
-  'min-h-screen bg-stone-50 px-5 py-8 text-slate-900 sm:px-8 sm:py-12'
-const pageContainerClassName = 'mx-auto flex w-full max-w-5xl flex-col gap-10'
-const brandIconClassName =
-  'grid size-10 place-items-center rounded-xl bg-emerald-950 text-lg font-semibold text-white'
-const signOutButtonClassName =
-  'rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:opacity-50'
-const errorBannerClassName =
-  'rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800'
-const workspaceCardClassName =
-  'rounded-3xl border border-stone-200 bg-white p-8 shadow-sm sm:p-10'
-const sectionEyebrowClassName =
-  'text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800'
 const notFoundPageClassName =
   'grid min-h-screen place-items-center bg-stone-50 px-5 text-center text-slate-900'
 const notFoundLinkClassName =
@@ -27,65 +26,106 @@ const notFoundLinkClassName =
 
 function WorkspacePage() {
   const { user, signOut } = useAuth()
-  const [error, setError] = useState<string | null>(null)
-  const [isSigningOut, setIsSigningOut] = useState(false)
+  const [lists, setLists] = useState<WorkspaceListItem[]>([])
+  const [listsStatus, setListsStatus] = useState<WorkspaceListsStatus>('loading')
+  const [listsErrorMessage, setListsErrorMessage] = useState<string | null>(null)
+  const [selectedListId, setSelectedListId] = useState<string | null>(null)
+
+  const loadLists = useCallback(() => getTodoLists(), [])
+
+  const applyListsResult = useCallback(
+    (result: Awaited<ReturnType<typeof getTodoLists>>) => {
+      if (result.error) {
+        setListsErrorMessage(result.error.message)
+        setListsStatus('error')
+        return
+      }
+
+      setListsErrorMessage(null)
+      const nextLists = result.data.map((list) => ({
+        id: list.id,
+        name: list.name,
+        openItemCount: list.openItemCount,
+      }))
+      setLists(nextLists)
+      setListsStatus('ready')
+      setSelectedListId((current) =>
+        current && nextLists.some((list) => list.id === current)
+          ? current
+          : (nextLists[0]?.id ?? null),
+      )
+    },
+    [],
+  )
+
+  const refreshLists = useCallback(async () => {
+    const result = await loadLists()
+    applyListsResult(result)
+    return result
+  }, [applyListsResult, loadLists])
+
+  useEffect(() => {
+    let isActive = true
+
+    void loadLists().then((result) => {
+      if (isActive) applyListsResult(result)
+    })
+
+    return () => {
+      isActive = false
+    }
+  }, [applyListsResult, loadLists, user?.id])
+
+  async function handleCreateList(name: string): Promise<WorkspaceMutationResult> {
+    const result = await createTodoList({ name })
+    if (result.error) return { error: result.error.message }
+
+    setSelectedListId(result.data.id)
+    await refreshLists()
+    return { error: null }
+  }
+
+  async function handleRenameList(
+    listId: string,
+    name: string,
+  ): Promise<WorkspaceMutationResult> {
+    const result = await renameTodoList({ listId, name })
+    if (result.error) return { error: result.error.message }
+
+    await refreshLists()
+    return { error: null }
+  }
+
+  async function handleDeleteList(listId: string): Promise<WorkspaceMutationResult> {
+    const result = await deleteTodoList({ listId })
+    if (result.error) return { error: result.error.message }
+
+    await refreshLists()
+    return { error: null }
+  }
 
   async function handleSignOut() {
-    setError(null)
-    setIsSigningOut(true)
-    try {
-      const result = await signOut()
-      if (result.error) {
-        setError(result.error)
-      } else {
-        navigate('/login', true)
-      }
-    } finally {
-      setIsSigningOut(false)
+    const result = await signOut()
+    if (!result.error) {
+      navigate('/login', true)
     }
+    return result
   }
 
   return (
-    <main className={workspacePageClassName}>
-      <div className={pageContainerClassName}>
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span aria-hidden="true" className={brandIconClassName}>
-              ✓
-            </span>
-            <span className="text-sm font-semibold tracking-[0.16em]">TO-DO LIST</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="max-w-48 truncate text-sm text-slate-600">
-              {user?.email}
-            </span>
-            <button
-              className={signOutButtonClassName}
-              disabled={isSigningOut}
-              onClick={() => void handleSignOut()}
-              type="button"
-            >
-              {isSigningOut ? 'Signing out…' : 'Sign out'}
-            </button>
-          </div>
-        </header>
-
-        {error && (
-          <p className={errorBannerClassName} role="alert">
-            {error}
-          </p>
-        )}
-
-        <section className={workspaceCardClassName}>
-          <p className={sectionEyebrowClassName}>Signed in</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight">Your workspace</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">
-            Your session is active. Personal lists and tasks will appear here as the
-            workspace and data features are integrated.
-          </p>
-        </section>
-      </div>
-    </main>
+    <WorkspaceShell
+      lists={lists}
+      listsErrorMessage={listsErrorMessage}
+      listsStatus={listsStatus}
+      onCreateList={handleCreateList}
+      onDeleteList={handleDeleteList}
+      onRenameList={handleRenameList}
+      onRetryLoad={() => void refreshLists()}
+      onSelectList={setSelectedListId}
+      onSignOut={handleSignOut}
+      selectedListId={selectedListId}
+      userEmail={user?.email ?? ''}
+    />
   )
 }
 
