@@ -2,7 +2,7 @@
 
 A focused, responsive to-do list application with individual user accounts and private, server-persisted lists and tasks.
 
-> **Delivery status:** Initial application scaffold. Authentication screens, live list/task operations, Supabase project configuration and public deployment are not implemented yet. The linting, formatting, unit/browser-test and CI foundations are in place. See GitHub Issues for ownership and implementation status.
+> **Delivery status (31 December 2026):** Email/password authentication, protected routes, the PostgreSQL schema/RLS foundation, typed list/item repositories, CI quality gates, Vercel SPA fallback/deployment instructions, and the acceptance test matrix are merged. The repository-backed workspace/list UI and task workflows are being integrated in [PR #14](https://github.com/Legion-ATF/To-Do-List-Web-App/pull/14) and [PR #15](https://github.com/Legion-ATF/To-Do-List-Web-App/pull/15). The shared Supabase project checks, public Vercel deployment, judge account, and live acceptance run are still outstanding. See GitHub Issues for current status.
 
 ## Product requirements
 
@@ -242,13 +242,14 @@ Before the app is considered submission-ready:
 6. Seed a dedicated judge account with at least one list containing both open and completed tasks.
 7. Document any known issues and verify the public HTTPS URL immediately before submission.
 
-## Current implementation limitations
+## Current implementation and release limitations
 
-- Authentication UI and protected routes are not implemented.
-- Lists and tasks are not yet wired to the database.
-- The Supabase migration is a starting schema and still requires review and security tests.
-- No production Supabase project, Vercel deployment or judge account has been created.
-- Automated test infrastructure and CI are configured, but current tests cover only the initial scaffold; feature acceptance and cross-account security tests still need to be added as the application is implemented.
-- CI runs the quality workflow, but repository branch-protection requirements must be configured separately by a repository administrator.
+- Email/password authentication, session restoration, and protected `/app` routing are implemented.
+- The schema and RLS foundation and typed list/item repository functions are merged. Local CI pgTAP/RLS tests pass; the shared Team Legion Supabase project's live two-user/API verification is still required.
+- The repository-backed workspace and task-management slices are in PRs #14 and #15. Their route-level tests use repository-contract mocks; verify real Supabase persistence and cross-account isolation on Preview before declaring those acceptance criteria complete.
+- Vercel SPA routing and deployment instructions are merged. The authorized Vercel project, Preview/Production environment variables, Supabase Auth redirect allow-list, and public HTTPS deployment are not yet verified.
+- The acceptance matrix is merged in `docs/ACCEPTANCE_TEST_PLAN.md`; the live two-account and deployed-environment execution has not yet been completed.
+- A dedicated judge account and seeded sample data have not yet been created. Do not commit judge credentials or Supabase secrets.
+- Automated quality gates run on pull requests and pushes to `main`. Repository branch-protection/ruleset requirements still need administrator configuration; CI running does not itself enforce mandatory checks.
 
 See [GitHub Issues](https://github.com/Legion-ATF/To-Do-List-Web-App/issues) for current ownership and acceptance criteria.
