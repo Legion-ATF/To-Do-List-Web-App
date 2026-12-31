@@ -15,12 +15,14 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
     <button
       aria-label="Dark mode"
       aria-pressed={isDark}
-      className={`grid size-10 shrink-0 place-items-center rounded-xl border border-stone-300 bg-white text-slate-700 hover:bg-stone-100 ${className}`}
+      className={`app-icon-button ${className}`}
       onClick={toggle}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       type="button"
     >
-      <span aria-hidden="true">{isDark ? '☀' : '☾'}</span>
+      <span aria-hidden="true" className="text-base">
+        {isDark ? '☀' : '☾'}
+      </span>
     </button>
   )
 }

@@ -106,7 +106,7 @@ export function TaskListContent({
   }
 
   return (
-    <ul aria-label={`Tasks in ${listName}`} className="space-y-2.5">
+    <ul aria-label={`Tasks in ${listName}`} className="task-list">
       {tasks.map((task, index) => (
         <TaskRow
           key={task.id}

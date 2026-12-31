@@ -22,14 +22,11 @@ interface AuthFormViewProps {
 
 function AuthBrand() {
   return (
-    <header className="mb-8 flex items-center justify-center gap-3">
-      <span
-        aria-hidden="true"
-        className="grid size-10 place-items-center rounded-xl bg-emerald-950 text-lg font-semibold text-white"
-      >
+    <header className="auth-brand">
+      <span aria-hidden="true" className="app-brand-mark">
         ✓
       </span>
-      <span className="text-sm font-semibold tracking-[0.16em]">TO-DO LIST</span>
+      <span className="app-brand-name">TO-DO LIST</span>
     </header>
   )
 }
@@ -39,10 +36,10 @@ function AuthFormIntro({ mode }: { mode: AuthMode }) {
 
   return (
     <>
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-800">
+      <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-800">
         Your personal workspace
       </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">
+      <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
         {isSignUp ? 'Create your account' : 'Welcome back'}
       </h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -107,7 +104,7 @@ function AuthSubmitButton({
 
   return (
     <button
-      className="flex w-full items-center justify-center rounded-xl bg-emerald-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
       disabled={!isConfigured || isSubmitting}
       type="submit"
     >
@@ -133,11 +130,11 @@ export function AuthFormView({
   const isSignUp = mode === 'signup'
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-stone-50 px-5 py-12 text-slate-900 sm:px-8">
+    <main className="auth-screen text-slate-900">
       <ThemeToggle className="absolute right-4 top-4" />
-      <div className="w-full max-w-md">
+      <div className="auth-layout">
         <AuthBrand />
-        <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <section className="auth-card">
           <AuthFormIntro mode={mode} />
           <AuthFeedback error={error} isConfigured={isConfigured} notice={notice} />
 

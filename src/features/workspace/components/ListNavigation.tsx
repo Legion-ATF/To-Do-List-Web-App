@@ -41,17 +41,18 @@ export function ListNavigation({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 pb-3">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-          Lists
-        </h2>
+      <div className="workspace-nav-heading">
+        <h2 className="workspace-nav-title">Your lists</h2>
         <button
-          className="min-h-9 rounded-lg bg-emerald-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-slate-600"
+          className="workspace-new-list-button"
           disabled={!canCreate}
           onClick={onCreateRequest}
           type="button"
         >
-          + New list
+          <span aria-hidden="true" className="text-base leading-none">
+            +
+          </span>
+          New list
         </button>
       </div>
 
@@ -113,7 +114,7 @@ export function ListNavigation({
       )}
 
       {status === 'ready' && lists.length > 0 && (
-        <ul aria-label="Your lists" className="space-y-1">
+        <ul aria-label="Your lists" className="space-y-1.5">
           {lists.map((list) => (
             <ListItemRow key={list.id} list={list} {...rowProps(list.id)} />
           ))}

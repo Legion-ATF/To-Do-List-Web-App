@@ -43,13 +43,13 @@ function TaskRowActions({
   if (!reorder && !onEditRequest && !onDeleteRequest) return null
 
   return (
-    <div className="flex shrink-0 items-center justify-end gap-1.5">
+    <div className="task-row-actions">
       {reorder && <TaskMoveButtons reorder={reorder} text={task.text} />}
       {onEditRequest && (
         <button
           aria-label={`Edit "${task.text}"`}
           ref={editButtonRef}
-          className="min-h-9 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+          className="task-action-button"
           disabled={isToggling}
           onClick={onEditRequest}
           type="button"
@@ -60,7 +60,7 @@ function TaskRowActions({
       {onDeleteRequest && (
         <button
           aria-label={`Delete "${task.text}"`}
-          className="min-h-9 rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+          className="task-action-button task-action-button--danger"
           disabled={isToggling}
           onClick={() => onDeleteRequest(task)}
           type="button"
@@ -103,17 +103,15 @@ function TaskRowDisplay({
   return (
     <li
       {...dragProps(task.id, reorder)}
-      className={`${reorder ? 'cursor-grab ' : ''}flex flex-col gap-3 rounded-2xl border p-3.5 sm:flex-row sm:items-center sm:justify-between ${
-        task.isDone ? 'border-stone-200 bg-stone-50/80' : 'border-stone-200 bg-white'
-      }`}
+      className={`task-row ${reorder ? 'cursor-grab' : ''} ${task.isDone ? 'is-complete' : ''}`}
     >
-      <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div className="task-row-main">
         <input
           aria-label={
             task.isDone ? `Reopen "${task.text}"` : `Mark "${task.text}" as complete`
           }
           checked={task.isDone}
-          className="mt-0.5 size-5 shrink-0 cursor-pointer rounded border-stone-400 accent-emerald-900 disabled:cursor-not-allowed"
+          className="task-row-checkbox"
           disabled={isToggling || !onToggle}
           id={checkboxId}
           onChange={onToggle}
@@ -121,16 +119,14 @@ function TaskRowDisplay({
         />
         <div className="min-w-0 flex-1">
           <label
-            className={`block cursor-pointer break-words text-sm leading-6 ${
-              task.isDone ? 'text-slate-500 line-through' : 'font-medium text-slate-900'
-            }`}
+            className={`task-row-text ${task.isDone ? 'is-complete' : ''}`}
             htmlFor={checkboxId}
           >
             {task.text}
           </label>
           {task.dueDate && <TaskDueBadge dueDate={task.dueDate} isDone={task.isDone} />}
           {task.isDone && (
-            <span className="mt-1 inline-block rounded-full bg-stone-200 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+            <span className="mt-1 inline-flex rounded-md bg-stone-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600">
               Completed
             </span>
           )}
