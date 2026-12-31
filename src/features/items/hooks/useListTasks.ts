@@ -31,6 +31,7 @@ export function useListTasks(listId: string, onListsChanged: () => Promise<unkno
           text: item.text,
           isDone: item.isDone,
           dueDate: item.dueDate,
+          createdAt: item.createdAt,
         })),
       )
       setErrorMessage(null)

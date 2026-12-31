@@ -2,12 +2,14 @@ export interface TaskItem {
   id: string
   text: string
   isDone: boolean
+  createdAt?: string
   /** Date-only (YYYY-MM-DD), or null/undefined when there is no due date. */
   dueDate?: string | null
 }
 
 export type TaskListStatus = 'loading' | 'ready' | 'error' | 'unavailable'
 export type TaskFilter = 'all' | 'open' | 'done'
+export type TaskSort = 'oldest' | 'newest' | 'alphabetical' | 'due'
 
 export interface TaskMutationResult {
   error: string | null

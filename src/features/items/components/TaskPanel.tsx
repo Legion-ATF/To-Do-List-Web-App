@@ -4,7 +4,9 @@ import { TaskFilterControls } from './TaskFilterControls'
 import { TaskPanelDialogs } from './TaskPanelDialogs'
 import { TaskPanelHeader } from './TaskPanelHeader'
 import { TaskCreateForm } from './TaskCreateForm'
-import { TaskRow } from './TaskRow'
+import { TaskListContent } from './TaskListContent'
+import { TaskSearchSortControls } from './TaskSearchSortControls'
+import { useTaskView } from '../hooks/useTaskView'
 
 interface TaskPanelProps extends TaskActions {
   listName: string
@@ -44,129 +46,9 @@ function TaskStatusAlerts({
   )
 }
 
-interface TaskListContentProps {
-  listName: string
-  tasks: TaskItem[]
-  hasTasks: boolean
-  emptyMessage: string
-  status: TaskListStatus
-  errorMessage: string | null
-  onEditTask?: TaskActions['onEditTask']
-  onToggleTask?: TaskActions['onToggleTask']
-  onRetryTasks?: TaskActions['onRetryTasks']
-  onDeleteRequest?: (task: TaskItem) => void
-  onError: (message: string) => void
-  onSuccessNotice: (message: string) => void
-}
+function emptyViewMessage(filter: TaskFilter, query: string) {
+  if (query.trim()) return `No tasks match “${query.trim()}” in this view.`
 
-function TaskListContent({
-  listName,
-  tasks,
-  hasTasks,
-  emptyMessage,
-  status,
-  errorMessage,
-  onEditTask,
-  onToggleTask,
-  onRetryTasks,
-  onDeleteRequest,
-  onError,
-  onSuccessNotice,
-}: TaskListContentProps) {
-  if (status === 'loading') {
-    return (
-      <div aria-live="polite" className="space-y-2.5" role="status">
-        <p className="text-sm text-slate-600">Loading tasks…</p>
-        <div className="h-14 animate-pulse rounded-2xl bg-stone-100" />
-        <div className="h-14 animate-pulse rounded-2xl bg-stone-100" />
-      </div>
-    )
-  }
-
-  if (status === 'error') {
-    return (
-      <div
-        className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
-        role="alert"
-      >
-        <p className="font-semibold">Unable to load tasks</p>
-        <p className="mt-1 text-rose-800">
-          {errorMessage ?? 'Please check your connection and try again.'}
-        </p>
-        {onRetryTasks && (
-          <button
-            className="mt-3 min-h-9 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
-            onClick={onRetryTasks}
-            type="button"
-          >
-            Try again
-          </button>
-        )}
-      </div>
-    )
-  }
-
-  if (status === 'unavailable') {
-    return (
-      <p className="text-sm leading-6 text-slate-600">
-        Tasks for this list will appear here once the typed Supabase data layer (Issue #3)
-        is integrated.
-      </p>
-    )
-  }
-
-  if (!hasTasks) {
-    return (
-      <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center">
-        <p className="text-sm font-medium text-slate-800">No tasks in this list yet</p>
-        <p className="mt-1 text-xs text-slate-600">
-          Use the form above to add your first task.
-        </p>
-      </div>
-    )
-  }
-
-  if (tasks.length === 0) {
-    return (
-      <p
-        aria-live="polite"
-        className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center text-sm text-slate-600"
-        role="status"
-      >
-        {emptyMessage}
-      </p>
-    )
-  }
-
-  return (
-    <ul aria-label={`Tasks in ${listName}`} className="space-y-2.5">
-      {tasks.map((task) => (
-        <TaskRow
-          key={task.id}
-          onDeleteRequest={onDeleteRequest}
-          onEdit={onEditTask}
-          onError={onError}
-          onSuccessNotice={onSuccessNotice}
-          onToggle={onToggleTask}
-          task={task}
-        />
-      ))}
-    </ul>
-  )
-}
-
-function matchesTaskFilter(task: TaskItem, filter: TaskFilter) {
-  switch (filter) {
-    case 'open':
-      return !task.isDone
-    case 'done':
-      return task.isDone
-    case 'all':
-      return true
-  }
-}
-
-function filterEmptyMessage(filter: TaskFilter) {
   switch (filter) {
     case 'open':
       return 'There are no open tasks in this list.'
@@ -199,10 +81,9 @@ export function TaskPanel({
   const [notice, setNotice] = useState<string | null>(null)
   const [deletingTask, setDeletingTask] = useState<TaskItem | null>(null)
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false)
-  const [filter, setFilter] = useState<TaskFilter>('all')
+  const view = useTaskView(tasks)
 
   const completedTaskCount = tasks.filter((task) => task.isDone).length
-  const visibleTasks = tasks.filter((task) => matchesTaskFilter(task, filter))
   const canCreateTask = Boolean(onCreateTask && status !== 'unavailable')
   const showTaskFilters = status === 'ready' && tasks.length > 0
 
@@ -235,17 +116,26 @@ export function TaskPanel({
         <TaskStatusAlerts error={actionError} notice={notice} />
 
         {showTaskFilters && (
-          <TaskFilterControls
-            completedTaskCount={completedTaskCount}
-            filter={filter}
-            onClearRequest={() => setIsClearDialogOpen(true)}
-            onFilterChange={setFilter}
-            showClearCompleted={Boolean(onClearCompletedTasks)}
-          />
+          <>
+            <TaskSearchSortControls
+              onQueryChange={view.setQuery}
+              onSortChange={view.setSort}
+              query={view.query}
+              resultCount={view.visibleTasks.length}
+              sort={view.sort}
+            />
+            <TaskFilterControls
+              completedTaskCount={completedTaskCount}
+              filter={view.filter}
+              onClearRequest={() => setIsClearDialogOpen(true)}
+              onFilterChange={view.setFilter}
+              showClearCompleted={Boolean(onClearCompletedTasks)}
+            />
+          </>
         )}
 
         <TaskListContent
-          emptyMessage={filterEmptyMessage(filter)}
+          emptyMessage={emptyViewMessage(view.filter, view.query)}
           errorMessage={errorMessage}
           hasTasks={tasks.length > 0}
           listName={listName}
@@ -256,7 +146,7 @@ export function TaskPanel({
           onSuccessNotice={handleSuccessNotice}
           onToggleTask={onToggleTask}
           status={status}
-          tasks={visibleTasks}
+          tasks={view.visibleTasks}
         />
       </div>
 
