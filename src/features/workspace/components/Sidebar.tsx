@@ -10,8 +10,31 @@ interface SidebarProps extends PropsWithChildren {
 const DRAWER_FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+function inertDrawerBackground(overlay: HTMLDivElement | null) {
+  const inertedSiblings: Array<{ element: HTMLElement; wasInert: boolean }> = []
+  let current: HTMLElement | null = overlay
+
+  while (current?.parentElement && current.parentElement !== document.body) {
+    const parent: HTMLElement = current.parentElement
+    for (const child of Array.from(parent.children)) {
+      if (child instanceof HTMLElement && child !== current) {
+        inertedSiblings.push({ element: child, wasInert: child.inert })
+        child.inert = true
+      }
+    }
+    current = parent
+  }
+
+  return () => {
+    inertedSiblings.forEach(({ element, wasInert }) => {
+      element.inert = wasInert
+    })
+  }
+}
+
 export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarProps) {
   const drawerRef = useRef<HTMLElement>(null)
+  const drawerOverlayRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!isMobileOpen) return
@@ -25,6 +48,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
       DRAWER_FOCUSABLE_SELECTOR,
     )
     firstFocusable?.focus()
+    const restoreBackground = inertDrawerBackground(drawerOverlayRef.current)
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -62,6 +86,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
     window.addEventListener('keydown', handleKeyDown)
     return () => {
       window.removeEventListener('keydown', handleKeyDown)
+      restoreBackground()
       if (previousFocus?.isConnected) {
         previousFocus.focus()
       } else {
@@ -80,7 +105,7 @@ export function Sidebar({ id, isMobileOpen, onCloseMobile, children }: SidebarPr
       </aside>
 
       {isMobileOpen && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
+        <div className="fixed inset-0 z-40 flex md:hidden" ref={drawerOverlayRef}>
           <button
             aria-label="Close lists navigation"
             className="fixed inset-0 bg-slate-950/40 backdrop-blur-[1px]"
