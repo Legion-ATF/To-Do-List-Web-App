@@ -1,0 +1,93 @@
+/* Sign-in, sign-up and password pages share one layout. */
+@layer components {
+  .auth-screen {
+    display: grid;
+    min-height: 100vh;
+    align-content: start;
+    justify-items: center;
+    padding: 72px 20px 40px;
+  }
+
+  .auth-theme-toggle {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .auth-layout {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .auth-card {
+    display: grid;
+    gap: 20px;
+  }
+
+  .auth-card h1 {
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .auth-intro {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .auth-form,
+  .auth-form fieldset {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .auth-form .btn {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .auth-links {
+    display: grid;
+    justify-items: center;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* Padding keeps stand-alone links comfortably tappable. */
+  .auth-links a {
+    display: inline-block;
+    padding: 6px 2px;
+  }
+
+  @media (min-width: 640px) {
+    .auth-screen {
+      align-content: center;
+    }
+
+    .auth-card {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      padding: 32px;
+    }
+
+    .auth-brand {
+      padding: 0 33px;
+    }
+  }
+
+  /* On phones the page itself is the sheet. */
+  @media (max-width: 639px) {
+    .auth-screen {
+      background: var(--surface);
+    }
+  }
+}

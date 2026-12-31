@@ -1,0 +1,98 @@
+/*
+ * Paper and ink. Every colour in the app comes from these tokens; the dark theme
+ * only redefines them, so no component or utility needs a theme-specific rule.
+ * "Ink" is the single action colour, "red" means overdue or destructive.
+ */
+:root {
+  color-scheme: light;
+
+  --canvas: #f3f4f7;
+  --surface: #ffffff;
+  --surface-sunken: #f3f4f7;
+  --surface-hover: #f0f2f8;
+  --rule: #e1e4eb;
+  --rule-strong: #7f8699;
+
+  --text: #191d29;
+  --text-muted: #555d70;
+
+  --ink: #2c45c4;
+  --ink-hover: #22379f;
+  --ink-soft: #e9edfc;
+  --on-ink: #ffffff;
+
+  --red: #b4232c;
+  --red-hover: #931a22;
+  --red-soft: #fcedee;
+  --on-red: #ffffff;
+  --amber: #7f4e00;
+  --amber-soft: #fdf2dc;
+  --green: #17663f;
+  --green-soft: #e6f4ec;
+
+  --scrim: rgb(25 29 41 / 44%);
+  --elevation: 0 1px 2px rgb(25 29 41 / 8%), 0 16px 40px rgb(25 29 41 / 14%);
+}
+
+/* A desk at night: surfaces get lighter as they come forward, ink turns pale. */
+.dark {
+  color-scheme: dark;
+
+  --canvas: #101218;
+  --surface: #191c25;
+  --surface-sunken: #13151c;
+  --surface-hover: #222633;
+  --rule: #2b303e;
+  --rule-strong: #727a91;
+
+  --text: #e7e9f1;
+  --text-muted: #a3abc0;
+
+  --ink: #9db0ff;
+  --ink-hover: #bac7ff;
+  --ink-soft: #252c4a;
+  --on-ink: #101531;
+
+  --red: #ff9a96;
+  --red-hover: #ffb8b5;
+  --red-soft: #3a2029;
+  --on-red: #2a0b0d;
+  --amber: #efc069;
+  --amber-soft: #332914;
+  --green: #86d3a6;
+  --green-soft: #172e25;
+
+  --scrim: rgb(4 5 9 / 66%);
+  --elevation: 0 0 0 1px rgb(255 255 255 / 4%), 0 20px 48px rgb(0 0 0 / 55%);
+}
+
+@theme inline {
+  --font-sans:
+    'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale. Nothing in the interface is set below 13px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.35;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.15;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-rule: var(--rule);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-ink: var(--ink);
+  --color-danger: var(--red);
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { WorkspaceListItem, WorkspaceMutationResult } from '../types'
 import { ModalDialog } from '../../../shared/components/ModalDialog'
+import { Notice } from '../../../shared/components/Notice'
 
 interface DeleteListDialogProps {
   list: WorkspaceListItem | null
@@ -39,27 +40,24 @@ export function DeleteListDialog({ list, onClose, onConfirm }: DeleteListDialogP
       title="Delete list?"
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-sm text-rose-950">
-          <p className="font-medium">
+        <div className="text-sm">
+          <p className="font-semibold">
             Permanent deletion: <span className="break-words">{list?.name}</span>
           </p>
-          <p className="mt-1 text-rose-800">
+          <p className="text-muted mt-1">
             Deleting this list permanently removes the list and all tasks inside it.
           </p>
         </div>
 
         {error && (
-          <p
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-            role="alert"
-          >
+          <Notice role="alert" tone="danger">
             {error}
-          </p>
+          </Notice>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-2.5">
+        <div className="dialog-actions">
           <button
-            className="min-h-10 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+            className="btn btn-secondary"
             disabled={isDeleting}
             onClick={onClose}
             type="button"
@@ -67,7 +65,7 @@ export function DeleteListDialog({ list, onClose, onConfirm }: DeleteListDialogP
             Cancel
           </button>
           <button
-            className="min-h-10 rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+            className="btn btn-danger"
             disabled={isDeleting}
             onClick={() => void handleConfirm()}
             type="button"

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import type { WorkspaceMutationResult } from '../types'
 import { MAX_LIST_NAME_LENGTH, validateListName } from '../validation'
 import { ModalDialog } from '../../../shared/components/ModalDialog'
+import { Notice } from '../../../shared/components/Notice'
 
 interface ListFormDialogProps {
   mode: 'create' | 'rename'
@@ -43,20 +44,16 @@ function ListFormActions({
   onClose: () => void
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+    <div className="dialog-actions">
       <button
-        className="min-h-10 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+        className="btn btn-secondary"
         disabled={isSubmitting}
         onClick={onClose}
         type="button"
       >
         Cancel
       </button>
-      <button
-        className="min-h-10 rounded-xl bg-emerald-950 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
-        disabled={isSubmitting}
-        type="submit"
-      >
+      <button className="btn btn-primary" disabled={isSubmitting} type="submit">
         {submitLabel}
       </button>
     </div>
@@ -116,13 +113,13 @@ export function ListFormDialog({
     >
       <form className="space-y-4" noValidate onSubmit={(e) => void handleSubmit(e)}>
         <div>
-          <label className="block text-sm font-medium text-slate-800" htmlFor={inputId}>
+          <label className="field-label" htmlFor={inputId}>
             List name
           </label>
           <input
             aria-describedby={error ? `${errorId} ${hintId}` : hintId}
             aria-invalid={Boolean(error)}
-            className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 disabled:bg-stone-100"
+            className="field"
             disabled={isSubmitting}
             id={inputId}
             maxLength={MAX_LIST_NAME_LENGTH + 10}
@@ -134,17 +131,13 @@ export function ListFormDialog({
             type="text"
             value={name}
           />
-          <p className="mt-1.5 text-xs text-slate-500" id={hintId}>
+          <p className="field-hint" id={hintId}>
             Up to {MAX_LIST_NAME_LENGTH} characters.
           </p>
           {error && (
-            <p
-              className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-              id={errorId}
-              role="alert"
-            >
+            <Notice className="mt-3" id={errorId} role="alert" tone="danger">
               {error}
-            </p>
+            </Notice>
           )}
         </div>
         <ListFormActions

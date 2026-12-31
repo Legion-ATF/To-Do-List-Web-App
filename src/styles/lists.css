@@ -1,0 +1,133 @@
+/* List navigation in the sidebar and the mobile drawer. */
+@layer components {
+  .workspace-nav-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 0 12px 10px;
+  }
+
+  .workspace-nav-title {
+    font-size: var(--text-base);
+    font-weight: 700;
+  }
+
+  .workspace-list {
+    display: grid;
+    gap: 2px;
+  }
+
+  .workspace-list-item {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    border-radius: var(--radius-md);
+  }
+
+  .workspace-list-item:hover,
+  .workspace-list-item:focus-within {
+    background: var(--surface-hover);
+  }
+
+  .workspace-list-item.is-selected {
+    background: var(--ink-soft);
+  }
+
+  .workspace-list-select {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .workspace-list-name {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-list-item.is-selected .workspace-list-name {
+    font-weight: 700;
+  }
+
+  .workspace-shared-label {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .workspace-list-count {
+    min-width: 24px;
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .workspace-list-actions {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  /*
+   * With a mouse, the actions take the count's place on the selected, hovered or
+   * focused row. Touch layouts keep them always visible beside the name.
+   */
+  @media (min-width: 768px) and (hover: hover) {
+    .workspace-list-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .workspace-list-actions {
+      position: absolute;
+      top: 50%;
+      right: 4px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .workspace-list-actions .icon-btn {
+      width: 32px;
+      height: 32px;
+    }
+
+    .workspace-list-item:is(.is-selected, :hover, :focus-within) .workspace-list-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .workspace-list-item:is(.is-selected, :hover, :focus-within):has(
+        .workspace-list-actions
+      )
+      .workspace-list-count {
+      opacity: 0;
+    }
+
+    .workspace-list-item:is(.is-selected, :hover, :focus-within):has(
+        .workspace-list-actions
+      )
+      .workspace-list-select {
+      padding-right: calc(12px + var(--action-count, 3) * 32px);
+    }
+
+    .workspace-list-item:is(.is-selected, :hover, :focus-within):has(
+        .workspace-list-actions
+      )
+      .workspace-list-count {
+      position: absolute;
+    }
+  }
+}

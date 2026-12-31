@@ -1,11 +1,10 @@
+import { Plus } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskText } from '../validation'
+import { Notice } from '../../../shared/components/Notice'
 import { DueDateField } from './DueDateField'
-
-const taskCreateErrorClassName =
-  'rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800'
 
 interface TaskCreateFormProps {
   disabled?: boolean
@@ -54,15 +53,19 @@ export function TaskCreateForm({
   }
 
   return (
-    <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
-      <label className="task-create-label" htmlFor={inputId}>
+    <form
+      className="task-create-form task-section"
+      noValidate
+      onSubmit={(e) => void handleSubmit(e)}
+    >
+      <label className="sr-only" htmlFor={inputId}>
         Add a task
       </label>
       <div className="task-create-row">
         <input
           aria-describedby={error ? errorId : undefined}
           aria-invalid={Boolean(error)}
-          className="task-create-input"
+          className="field"
           disabled={disabled || isSubmitting}
           id={inputId}
           maxLength={MAX_TASK_TEXT_LENGTH + 10}
@@ -75,10 +78,11 @@ export function TaskCreateForm({
           value={text}
         />
         <button
-          className="task-create-submit"
+          className="btn btn-primary"
           disabled={disabled || isSubmitting}
           type="submit"
         >
+          <Plus aria-hidden="true" size={18} />
           {isSubmitting ? 'Adding task…' : 'Add task'}
         </button>
       </div>
@@ -89,9 +93,9 @@ export function TaskCreateForm({
         value={dueDate}
       />
       {error && (
-        <p className={taskCreateErrorClassName} id={errorId} role="alert">
+        <Notice id={errorId} role="alert" tone="danger">
           {error}
-        </p>
+        </Notice>
       )}
     </form>
   )

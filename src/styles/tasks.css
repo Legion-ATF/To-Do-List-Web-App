@@ -1,0 +1,348 @@
+/*
+ * The task sheet: one surface ruled into lines. The composer is the next line,
+ * each task is a line, and nothing inside it gets its own card.
+ */
+@layer components {
+  .task-panel-header {
+    padding: 0 4px 16px;
+  }
+
+  .task-panel-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .task-open-count {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .task-panel-body > * + * {
+    border-top: 1px solid var(--rule);
+  }
+
+  .task-section {
+    padding: 14px;
+  }
+
+  .task-create-form {
+    display: grid;
+    gap: 8px;
+  }
+
+  .task-create-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .task-create-row .field {
+    flex: 1 1 12rem;
+  }
+
+  .task-create-row .btn {
+    min-height: 44px;
+    flex-grow: 1;
+  }
+
+  @media (min-width: 640px) {
+    .task-create-row .btn {
+      flex-grow: 0;
+    }
+  }
+
+  .due-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .due-field-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .due-field .field {
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 640px) {
+    .task-filter-button {
+      min-height: 34px;
+    }
+
+    .due-field .field,
+    .due-field .btn {
+      min-height: 36px;
+    }
+  }
+
+  .task-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .task-filter-group {
+    display: flex;
+    gap: 2px;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    padding: 3px;
+  }
+
+  .task-filter-button {
+    min-width: 52px;
+    min-height: 40px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 0 10px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .task-filter-button:hover {
+    color: var(--text);
+  }
+
+  .task-filter-button.is-active {
+    border-color: var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* The wrapper dissolves so search, filters and sort can share the toolbar. */
+  .task-search-sort {
+    display: contents;
+  }
+
+  .task-search-wrap {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 100%;
+    gap: 4px;
+    order: -1;
+  }
+
+  .task-search-wrap .field {
+    width: 100%;
+  }
+
+  .task-sort-wrap {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: var(--text-muted);
+  }
+
+  .task-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .task-list > li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .task-row {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 12px;
+    padding: 6px 8px 6px 14px;
+    transition: background-color 120ms ease;
+  }
+
+  .task-row:last-child {
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .task-row:hover {
+    background: color-mix(in srgb, var(--surface-hover) 55%, transparent);
+  }
+
+  .task-row-main {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 14rem;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 0;
+  }
+
+  .task-row-checkbox {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    place-content: center;
+    appearance: none;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  .task-row-checkbox:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .task-row-checkbox:checked {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  .task-row-checkbox:checked::after {
+    width: 6px;
+    height: 12px;
+    margin-bottom: 3px;
+    border: solid var(--on-ink);
+    border-width: 0 2.5px 2.5px 0;
+    content: '';
+    transform: rotate(45deg);
+  }
+
+  .task-row-checkbox:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  @media (forced-colors: active) {
+    .task-row-checkbox {
+      appearance: auto;
+    }
+  }
+
+  .task-row-text {
+    display: block;
+    font-size: var(--text-base);
+    overflow-wrap: anywhere;
+  }
+
+  .task-row-text.is-complete {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .task-due {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+  }
+
+  .task-due--overdue {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .task-due--today {
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  .task-row-actions {
+    display: flex;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  @media (max-width: 639px) {
+    .task-row-actions {
+      margin-top: -6px;
+    }
+  }
+
+  /* Confirmations inside the sheet stay quiet; only problems get a tint. */
+  .task-status .notice--success {
+    background: transparent;
+    padding-block: 0;
+    padding-inline: 0;
+  }
+
+  .task-edit-row {
+    background: var(--ink-soft);
+    box-shadow: inset 3px 0 0 var(--ink);
+    padding: 14px;
+  }
+
+  .task-edit-row:last-child {
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+
+  .task-edit-row form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .task-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 8px;
+  }
+
+  @media (min-width: 640px) {
+    .task-section {
+      padding: 18px 20px;
+    }
+
+    .task-toolbar {
+      flex-wrap: nowrap;
+      padding: 10px 20px;
+    }
+
+    .task-search-wrap {
+      flex: 1 1 auto;
+      order: 0;
+    }
+
+    .task-row {
+      padding-left: 20px;
+      padding-right: 12px;
+    }
+
+    .task-panel-title {
+      font-size: var(--text-2xl);
+    }
+
+    .task-row-actions .icon-btn {
+      width: 36px;
+      height: 36px;
+    }
+
+    .task-edit-row {
+      padding: 16px 20px;
+    }
+  }
+
+  /* The sidebar leaves too little room for one toolbar line on small desktops. */
+  @media (min-width: 768px) and (max-width: 979px) {
+    .task-toolbar {
+      flex-wrap: wrap;
+    }
+
+    .task-search-wrap {
+      flex-basis: 100%;
+      order: -1;
+    }
+  }
+}

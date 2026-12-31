@@ -1,8 +1,6 @@
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import type { TaskReorder } from '../types'
-
-const buttonClassName =
-  'grid size-9 place-items-center rounded-lg border border-stone-200 bg-white text-xs font-semibold text-slate-700 hover:bg-stone-100 aria-disabled:opacity-40'
 
 export function TaskMoveButtons({
   text,
@@ -25,20 +23,20 @@ export function TaskMoveButtons({
       <button
         aria-disabled={index === 0}
         aria-label={`Move "${text}" up`}
-        className={buttonClassName}
+        className="icon-btn"
         onClick={(event) => void move(event, index - 1)}
         type="button"
       >
-        <span aria-hidden="true">↑</span>
+        <ChevronUp aria-hidden="true" size={18} />
       </button>
       <button
         aria-disabled={index === total - 1}
         aria-label={`Move "${text}" down`}
-        className={buttonClassName}
+        className="icon-btn"
         onClick={(event) => void move(event, index + 1)}
         type="button"
       >
-        <span aria-hidden="true">↓</span>
+        <ChevronDown aria-hidden="true" size={18} />
       </button>
     </>
   )

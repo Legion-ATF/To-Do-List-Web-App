@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import { useId } from 'react'
 
 interface DueDateFieldProps {
@@ -11,12 +12,13 @@ export function DueDateField({ label, value, disabled, onChange }: DueDateFieldP
   const inputId = useId()
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label className="text-xs font-medium text-slate-700" htmlFor={inputId}>
+    <div className="due-field">
+      <label className="due-field-label" htmlFor={inputId}>
+        <CalendarDays aria-hidden="true" size={16} />
         {label}
       </label>
       <input
-        className="min-h-9 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-sm text-slate-900 disabled:bg-stone-100"
+        className="field"
         disabled={disabled}
         id={inputId}
         max="9999-12-31"
@@ -27,7 +29,7 @@ export function DueDateField({ label, value, disabled, onChange }: DueDateFieldP
       />
       {value && (
         <button
-          className="min-h-9 rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+          className="btn btn-quiet"
           disabled={disabled}
           onClick={() => onChange('')}
           type="button"

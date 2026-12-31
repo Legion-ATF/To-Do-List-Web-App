@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskEdit } from '../validation'
+import { Notice } from '../../../shared/components/Notice'
 import { DueDateField } from './DueDateField'
 
 interface TaskEditFormProps {
@@ -20,20 +21,16 @@ function TaskEditActions({
   onCancel: () => void
 }) {
   return (
-    <div className="flex flex-wrap justify-end gap-2">
+    <div className="dialog-actions">
       <button
-        className="min-h-9 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-stone-100 disabled:opacity-50"
+        className="btn btn-secondary"
         disabled={isSaving}
         onClick={onCancel}
         type="button"
       >
         Cancel
       </button>
-      <button
-        className="min-h-9 rounded-lg bg-emerald-950 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
-        disabled={isSaving}
-        type="submit"
-      >
+      <button className="btn btn-primary" disabled={isSaving} type="submit">
         {isSaving ? 'Saving…' : 'Save task'}
       </button>
     </div>
@@ -92,15 +89,15 @@ export function TaskEditForm({
   }
 
   return (
-    <li className="rounded-2xl border border-emerald-700 bg-emerald-50/40 p-3.5">
-      <form className="space-y-2.5" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <li className="task-edit-row">
+      <form noValidate onSubmit={(e) => void handleSubmit(e)}>
         <label className="sr-only" htmlFor={editInputId}>
           Edit task description
         </label>
         <input
           aria-describedby={editError ? editErrorId : undefined}
           aria-invalid={Boolean(editError)}
-          className="min-h-10 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-700 disabled:bg-stone-100"
+          className="field w-full"
           disabled={isSaving}
           id={editInputId}
           maxLength={MAX_TASK_TEXT_LENGTH + 10}
@@ -125,9 +122,9 @@ export function TaskEditForm({
           value={draftDueDate}
         />
         {editError && (
-          <p className="text-sm text-rose-800" id={editErrorId} role="alert">
+          <Notice id={editErrorId} role="alert" tone="danger">
             {editError}
-          </p>
+          </Notice>
         )}
         <TaskEditActions isSaving={isSaving} onCancel={onDone} />
       </form>

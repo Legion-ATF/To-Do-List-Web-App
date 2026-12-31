@@ -22,11 +22,6 @@ import {
   renameTodoList,
 } from '../repositories/todoListRepository'
 
-const notFoundPageClassName =
-  'grid min-h-screen place-items-center bg-stone-50 px-5 text-center text-slate-900'
-const notFoundLinkClassName =
-  'mt-5 inline-block font-semibold text-emerald-900 underline underline-offset-4'
-
 function WorkspacePage() {
   const { user, signOut } = useAuth()
   const [lists, setLists] = useState<WorkspaceListItem[]>([])
@@ -140,13 +135,13 @@ function WorkspacePage() {
 
 function NotFoundPage() {
   return (
-    <main className={notFoundPageClassName}>
+    <main className="grid min-h-screen place-items-center px-5 text-center">
       <div>
-        <h1 className="text-2xl font-semibold">Page not found</h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <h1 className="text-xl font-bold">Page not found</h1>
+        <p className="text-muted mt-2 text-sm">
           That page is not part of this application.
         </p>
-        <RouteLink className={notFoundLinkClassName} to="/login">
+        <RouteLink className="text-link mt-5 inline-block" to="/login">
           Go to sign in
         </RouteLink>
       </div>

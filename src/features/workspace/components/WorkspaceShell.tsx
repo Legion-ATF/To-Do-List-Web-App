@@ -5,6 +5,7 @@ import type {
   WorkspaceListItem,
   WorkspaceListsStatus,
 } from '../types'
+import { Notice } from '../../../shared/components/Notice'
 import { ListNavigation } from './ListNavigation'
 import { Sidebar } from './Sidebar'
 import { WorkspaceDialogs } from './WorkspaceDialogs'
@@ -66,21 +67,14 @@ function WorkspaceAlerts({
   return (
     <div className="workspace-alerts">
       {signOutError && (
-        <p
-          className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
-          role="alert"
-        >
+        <Notice role="alert" tone="danger">
           {signOutError}
-        </p>
+        </Notice>
       )}
       {statusNotice && (
-        <p
-          aria-live="polite"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900"
-          role="status"
-        >
+        <Notice aria-live="polite" role="status" tone="success">
           {statusNotice}
-        </p>
+        </Notice>
       )}
     </div>
   )

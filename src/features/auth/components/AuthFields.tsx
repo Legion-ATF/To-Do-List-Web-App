@@ -13,9 +13,6 @@ interface AuthFieldsProps {
   onConfirmPasswordChange: (value: string) => void
 }
 
-const inputClassName =
-  'mt-1.5 block w-full rounded-xl border border-stone-300 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-800 focus:ring-2 focus:ring-emerald-800/15 disabled:cursor-not-allowed disabled:bg-stone-100'
-
 export function AuthFields({
   mode,
   email,
@@ -41,14 +38,14 @@ export function AuthFields({
   }
 
   return (
-    <fieldset className="space-y-5" disabled={disabled}>
+    <fieldset disabled={disabled}>
       <div>
-        <label className="text-sm font-medium text-slate-800" htmlFor="email">
+        <label className="field-label" htmlFor="email">
           Email address
         </label>
         <input
           autoComplete="email"
-          className={inputClassName}
+          className="field"
           id="email"
           name="email"
           onChange={handleEmailChange}
@@ -60,12 +57,12 @@ export function AuthFields({
       </div>
 
       <div>
-        <label className="text-sm font-medium text-slate-800" htmlFor="password">
+        <label className="field-label" htmlFor="password">
           Password
         </label>
         <input
           autoComplete={isSignUp ? 'new-password' : 'current-password'}
-          className={inputClassName}
+          className="field"
           id="password"
           name="password"
           onChange={handlePasswordChange}
@@ -78,15 +75,12 @@ export function AuthFields({
 
       {isSignUp && (
         <div>
-          <label
-            className="text-sm font-medium text-slate-800"
-            htmlFor="confirm-password"
-          >
+          <label className="field-label" htmlFor="confirm-password">
             Confirm password
           </label>
           <input
             autoComplete="new-password"
-            className={inputClassName}
+            className="field"
             id="confirm-password"
             name="confirm-password"
             onChange={handleConfirmPasswordChange}
