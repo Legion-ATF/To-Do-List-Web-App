@@ -212,9 +212,7 @@ describe('WorkspaceShell list mutations and account menu', () => {
     expect(screen.getByRole('heading', { name: 'No lists created yet' })).toBeVisible()
   })
 
-  it(
-    'supports keyboard Escape dismissal for dialogs and account menu, and signs out',
-    async () => {
+  it('supports keyboard Escape dismissal for dialogs and account menu, and signs out', async () => {
       const user = userEvent.setup()
       const onSignOut = vi.fn().mockResolvedValue({ error: null })
       render(<WorkspaceHarness onSignOut={onSignOut} />)
@@ -234,8 +232,7 @@ describe('WorkspaceShell list mutations and account menu', () => {
       await user.click(screen.getByRole('button', { name: 'Account menu' }))
       await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
       expect(onSignOut).toHaveBeenCalledTimes(1)
-    },
-  )
+  })
 })
 
 describe('Workspace keyboard focus management', () => {
