@@ -27,7 +27,7 @@ function ListItemActions({
   const isOwner = !list.isSharedWithMe
 
   return (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <div className="flex items-center justify-end gap-0.5">
       {onShareRequest && (
         <button
           aria-label={`Sharing options for ${list.name}`}
@@ -81,7 +81,7 @@ export function ListItemRow({
 
   return (
     <li
-      className={`group flex items-center gap-1.5 rounded-xl border p-1 transition-colors ${
+      className={`group flex flex-col rounded-xl border p-1 transition-colors ${
         isSelected
           ? 'border-emerald-700 bg-emerald-50/90 text-emerald-950 shadow-xs'
           : 'border-transparent text-slate-700 hover:border-stone-200 hover:bg-stone-100/80'
@@ -89,7 +89,7 @@ export function ListItemRow({
     >
       <button
         aria-current={isSelected ? 'page' : undefined}
-        className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left"
+        className="flex min-h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left"
         onClick={() => onSelect(list.id)}
         type="button"
       >
