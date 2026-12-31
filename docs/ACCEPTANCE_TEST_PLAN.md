@@ -135,26 +135,33 @@ A Blocker means data isolation, authentication, core persistence or production a
 
 ## Current execution status — 31 December 2026
 
-This document remains a test plan and execution record, not a declaration that every deployed acceptance test has passed. Keep each matrix row marked or recorded as Pass only after the specific deployed scenario has been executed and evidenced.
+This is an execution record. Mark a matrix row as Pass only after that deployed scenario has been executed and evidenced.
 
-### Environment facts verified
+### Environment
 
-- **Supabase:** Team Legion project `TODO List Web App` (`ptcnlhfovhwcynenxffh`) is `ACTIVE_HEALTHY`, PostgreSQL 17. The two committed migrations are recorded remotely: `0001_create_todo_tables` and `0002_harden_updated_at_function`.
-- **Schema and RLS:** `public.todo_lists` and `public.todo_items` exist with RLS enabled. A direct policy audit verified the eight expected ownership policies and confirmed anonymous SELECT table privileges are absent. The updated-at trigger function is not SECURITY DEFINER, uses an empty search path and cannot be directly executed by anon/authenticated.
-- **Vercel:** The Vite project is linked to `Legion-ATF/To-Do-List-Web-App`. The Supabase URL and publishable key are configured as sensitive variables for Preview and Production. Production deployment from main commit `5cb1d67a654108db32e010eb966fc6fe35c1938f` is READY at https://to-do-list-web-app-brian-muigais-projects.vercel.app.
-- **Access protection:** Vercel SSO protection is restricted to Preview deployments; Preview remains protected. The Production deployment's READY state does not by itself prove that anonymous browser access and all routes work.
-- **Preview data caution:** Preview and Production currently target the same Supabase project. Do not use destructive or synthetic Preview data until the team accepts this shared-backend risk or provisions an isolated staging environment. A Supabase branch quote was US$0.01344/hour; no branch was provisioned.
-- **Optional enhancement:** PR #22 adds All/Open/Done filtering and a confirmation-protected Clear completed operation. It is not merged or release-accepted while its latest quality checks are pending.
+- **Production:** https://to-do-list-web-app-flax-three.vercel.app, deployed from `main`.
+- **Supabase:** project `TODO List Web App` (`ptcnlhfovhwcynenxffh`) with migrations `0001` to `0005` applied.
+- **Auth:** Site URL and redirect URLs are configured. Email confirmation is off and no custom SMTP provider is configured.
+- **Preview:** shares the Production Supabase project, so treat Preview data as live.
 
-### Still blocked / not yet evidenced
+### Passed on Production
 
-- Configure Supabase Auth Site URL and allowed redirect URLs for the stable Production URL. Supabase's leaked-password protection advisory is also still open.
-- Execute real signup, login, logout, wrong-credential/duplicate-account/empty-field and refresh-persistence tests against Production.
-- Exercise list and item CRUD through authenticated live PostgREST requests; verify the same data after refresh and in a separate browser/device.
-- Run Account A/Account B scenarios for list/item reads, inserts, updates, deletes, spoofed owner IDs and cross-list item moves. A static policy audit is not proof of two-session isolation.
-- Test direct route loads/refreshes for `/login`, `/signup` and `/app`; verify an unauthenticated user is redirected correctly.
-- Run phone/desktop responsive checks, keyboard-only navigation, dialog/drawer focus behaviour, browser console/network checks and production smoke tests.
-- Create a dedicated judge account and seed at least one list with both open and completed tasks. Verify it in a clean browser context. No judge account has been created yet.
-- Confirm required status checks/branch protection for `main` with a repository-administrator-capable connection. The current integration cannot verify the admin-only setting.
+Automated Chromium run with two throwaway accounts, **before the interface redesign (#42) and password reset (#38) were merged**:
 
-The repository is currently public, so a private-repository judge invitation is not required while that visibility remains unchanged. Keep issues #1, #3, #6, #7 and #8 open until the appropriate live tests and evidence are recorded. Record the deployment URL, commit SHA, environment, masked test-account identifiers, date, outcome and evidence in the execution table above. Never put credentials, tokens or session dumps in this document or GitHub comments.
+- Sign-up, login, logout, wrong password, duplicate account, empty fields and refresh persistence.
+- List create, rename and delete; task add, edit, complete, reopen and delete; open counts.
+- Due dates, search, sort, reorder, filters, clear completed and list sharing.
+- Same data in a second browser session; no horizontal overflow at 320px.
+- Anonymous and non-owner reads and writes blocked through direct API calls; member restrictions enforced.
+
+After the redesign: the password reset request page loads, and the judge account signs in and shows its tasks.
+
+### Not yet evidenced
+
+- The full run above has not been repeated on the redesigned interface in Production.
+- Real phones, Safari, Firefox, screen readers and a manual keyboard pass.
+- Password reset email delivery to an address outside the Supabase project team.
+- Supabase leaked-password protection.
+- `main` requires one approval but has no required status checks.
+
+The judge account is listed in the README. Apart from that demo account, never put credentials, tokens or session dumps in this repository or in GitHub comments.
