@@ -108,7 +108,7 @@ function WorkspaceMainArea({
   renderSelectedList,
 }: WorkspaceMainAreaProps) {
   return (
-    <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8" id="main-content">
       <div className="space-y-4">
         <WorkspaceAlerts signOutError={signOutError} statusNotice={statusNotice} />
         {selectedList && renderSelectedList ? (

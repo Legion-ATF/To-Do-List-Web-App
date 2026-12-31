@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react'
 import { RouteLink } from '../../../app/navigation'
+import { ThemeToggle } from '../../../shared/components/ThemeToggle'
 import { AuthFields } from './AuthFields'
 
 type AuthMode = 'login' | 'signup'
@@ -132,7 +133,8 @@ export function AuthFormView({
   const isSignUp = mode === 'signup'
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-50 px-5 py-12 text-slate-900 sm:px-8">
+    <main className="relative flex min-h-screen items-center justify-center bg-stone-50 px-5 py-12 text-slate-900 sm:px-8">
+      <ThemeToggle className="absolute right-4 top-4" />
       <div className="w-full max-w-md">
         <AuthBrand />
         <section className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
