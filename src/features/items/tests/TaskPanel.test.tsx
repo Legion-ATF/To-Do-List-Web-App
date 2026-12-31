@@ -141,28 +141,29 @@ describe('TaskPanel filters and bulk cleanup', () => {
   it(
     'filters all, open and completed tasks without changing the source list',
     async () => {
-    const user = userEvent.setup()
-    render(<TaskPanelHarness />)
+      const user = userEvent.setup()
+      render(<TaskPanelHarness />)
 
-    expect(screen.getByText('Draft project outline')).toBeVisible()
-    expect(screen.getByText('Send weekly status')).toBeVisible()
+      expect(screen.getByText('Draft project outline')).toBeVisible()
+      expect(screen.getByText('Send weekly status')).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: /^Open$/ }))
-    expect(screen.getByText('Draft project outline')).toBeVisible()
-    expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Open$/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+      await user.click(screen.getByRole('button', { name: /^Open$/ }))
+      expect(screen.getByText('Draft project outline')).toBeVisible()
+      expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /^Open$/ })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
 
-    await user.click(screen.getByRole('button', { name: /^Done$/ }))
-    expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
-    expect(screen.getByText('Send weekly status')).toBeVisible()
+      await user.click(screen.getByRole('button', { name: /^Done$/ }))
+      expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
+      expect(screen.getByText('Send weekly status')).toBeVisible()
 
-    await user.click(screen.getByRole('button', { name: /^All$/ }))
-    expect(screen.getByText('Draft project outline')).toBeVisible()
-    expect(screen.getByText('Send weekly status')).toBeVisible()
-  })
+      await user.click(screen.getByRole('button', { name: /^All$/ }))
+      expect(screen.getByText('Draft project outline')).toBeVisible()
+      expect(screen.getByText('Send weekly status')).toBeVisible()
+    },
+  )
 
   it('confirms before clearing completed tasks and keeps open tasks intact', async () => {
     const user = userEvent.setup()
