@@ -135,6 +135,9 @@ describe('TaskPanel CRUD and completion workflows', () => {
     expect(screen.getByText('1 open task')).toBeVisible()
   })
 
+})
+
+describe('TaskPanel filters and bulk cleanup', () => {
   it('filters all, open and completed tasks without changing the source list', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
@@ -202,6 +205,9 @@ describe('TaskPanel CRUD and completion workflows', () => {
     expect(dialog).toBeInTheDocument()
   })
 
+})
+
+describe('TaskPanel task deletion', () => {
   it('requires confirmation before deleting a task and updates counts', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
