@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { TaskActions, TaskItem, TaskListStatus } from '../types'
+import { ClearCompletedTasksDialog } from './ClearCompletedTasksDialog'
 import { DeleteTaskDialog } from './DeleteTaskDialog'
 import { TaskCreateForm } from './TaskCreateForm'
 import { TaskRow } from './TaskRow'
@@ -11,6 +12,14 @@ interface TaskPanelProps extends TaskActions {
   errorMessage?: string | null
   openItemCount: number | null
 }
+
+type TaskFilter = 'all' | 'open' | 'done'
+
+const taskFilters: Array<{ value: TaskFilter; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Open' },
+  { value: 'done', label: 'Done' },
+]
 
 function TaskStatusAlerts({
   error,
@@ -45,6 +54,8 @@ function TaskStatusAlerts({
 interface TaskListContentProps {
   listName: string
   tasks: TaskItem[]
+  hasTasks: boolean
+  emptyMessage: string
   status: TaskListStatus
   errorMessage: string | null
   onEditTask?: TaskActions['onEditTask']
@@ -58,6 +69,8 @@ interface TaskListContentProps {
 function TaskListContent({
   listName,
   tasks,
+  hasTasks,
+  emptyMessage,
   status,
   errorMessage,
   onEditTask,
@@ -109,7 +122,7 @@ function TaskListContent({
     )
   }
 
-  if (tasks.length === 0) {
+  if (!hasTasks) {
     return (
       <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center">
         <p className="text-sm font-medium text-slate-800">No tasks in this list yet</p>
@@ -117,6 +130,18 @@ function TaskListContent({
           Use the form above to add your first task.
         </p>
       </div>
+    )
+  }
+
+  if (tasks.length === 0) {
+    return (
+      <p
+        aria-live="polite"
+        className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-6 text-center text-sm text-slate-600"
+        role="status"
+      >
+        {emptyMessage}
+      </p>
     )
   }
 
@@ -147,11 +172,21 @@ export function TaskPanel({
   onEditTask,
   onToggleTask,
   onDeleteTask,
+  onClearCompletedTasks,
   onRetryTasks,
 }: TaskPanelProps) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [deletingTask, setDeletingTask] = useState<TaskItem | null>(null)
+  const [isClearDialogOpen, setIsClearDialogOpen] = useState(false)
+  const [filter, setFilter] = useState<TaskFilter>('all')
+
+  const completedTaskCount = tasks.filter((task) => task.isDone).length
+  const visibleTasks = tasks.filter((task) => {
+    if (filter === 'open') return !task.isDone
+    if (filter === 'done') return task.isDone
+    return true
+  })
 
   const countText =
     openItemCount === null
@@ -188,8 +223,48 @@ export function TaskPanel({
 
         <TaskStatusAlerts error={actionError} notice={notice} />
 
+        {status === 'ready' && tasks.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div aria-label="Filter tasks" className="flex flex-wrap gap-1.5" role="group">
+              {taskFilters.map((item) => (
+                <button
+                  aria-pressed={filter === item.value}
+                  className={`min-h-9 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+                    filter === item.value
+                      ? 'border-emerald-900 bg-emerald-950 text-white'
+                      : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-100'
+                  }`}
+                  key={item.value}
+                  onClick={() => setFilter(item.value)}
+                  type="button"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {onClearCompletedTasks && completedTaskCount > 0 && (
+              <button
+                className="min-h-9 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
+                onClick={() => setIsClearDialogOpen(true)}
+                type="button"
+              >
+                Clear completed ({completedTaskCount})
+              </button>
+            )}
+          </div>
+        )}
+
         <TaskListContent
+          emptyMessage={
+            filter === 'open'
+              ? 'There are no open tasks in this list.'
+              : filter === 'done'
+                ? 'There are no completed tasks in this list.'
+                : 'There are no tasks to show.'
+          }
           errorMessage={errorMessage}
+          hasTasks={tasks.length > 0}
           listName={listName}
           onDeleteRequest={onDeleteTask ? setDeletingTask : undefined}
           onEditTask={onEditTask}
@@ -204,7 +279,7 @@ export function TaskPanel({
           }}
           onToggleTask={onToggleTask}
           status={status}
-          tasks={tasks}
+          tasks={visibleTasks}
         />
       </div>
 
@@ -220,6 +295,24 @@ export function TaskPanel({
             return result
           }}
           task={deletingTask}
+        />
+      )}
+
+      {onClearCompletedTasks && (
+        <ClearCompletedTasksDialog
+          completedCount={completedTaskCount}
+          isOpen={isClearDialogOpen}
+          onClose={() => setIsClearDialogOpen(false)}
+          onConfirm={async () => {
+            const result = await onClearCompletedTasks()
+            if (!result.error) {
+              setActionError(null)
+              setNotice(
+                `${completedTaskCount} completed ${completedTaskCount === 1 ? 'task' : 'tasks'} cleared.`,
+              )
+            }
+            return result
+          }}
         />
       )}
     </section>
