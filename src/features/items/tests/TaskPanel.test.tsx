@@ -79,7 +79,7 @@ function TaskPanelHarness({
   )
 }
 
-describe('TaskPanel CRUD and completion workflows', () => {
+describe('TaskPanel create, edit and completion workflows', () => {
   it('validates and creates a task and updates the open-task count', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
@@ -101,14 +101,18 @@ describe('TaskPanel CRUD and completion workflows', () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
 
-    await user.click(screen.getByRole('button', { name: 'Edit "Draft project outline"' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Edit "Draft project outline"' }),
+    )
     const editInput = screen.getByLabelText('Edit task description')
     expect(editInput).toHaveValue('Draft project outline')
 
     await user.keyboard('{Escape}')
     expect(screen.queryByLabelText('Edit task description')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Edit "Draft project outline"' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Edit "Draft project outline"' }),
+    )
     const activeInput = screen.getByLabelText('Edit task description')
     await user.clear(activeInput)
     await user.type(activeInput, 'Finalize project outline')
@@ -125,28 +129,54 @@ describe('TaskPanel CRUD and completion workflows', () => {
     expect(screen.getByText('1 open task')).toBeVisible()
 
     await user.click(
-      screen.getByRole('checkbox', { name: 'Mark "Draft project outline" as complete' }),
+      screen.getByRole('checkbox', {
+        name: 'Mark "Draft project outline" as complete',
+      }),
     )
     expect(screen.getByText('0 open tasks')).toBeVisible()
 
     await user.click(
-      screen.getByRole('checkbox', { name: 'Reopen "Draft project outline"' }),
+      screen.getByRole('checkbox', {
+        name: 'Reopen "Draft project outline"',
+      }),
     )
     expect(screen.getByText('1 open task')).toBeVisible()
   })
-
 })
 
-describe('TaskPanel filters and bulk cleanup', () => {
-  it(
+describe('TaskPanel filtering and bulk cleanup', () => {
   it('filters tasks by All, Open, and Done', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness />)
+
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: /^Open$/ }))
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Open$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(screen.getByRole('button', { name: /^Done$/ }))
+    expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: /^All$/ }))
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+  })
 
   it('confirms before clearing completed tasks and keeps open tasks intact', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
 
     await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
-    const dialog = screen.getByRole('dialog', { name: 'Clear completed tasks?' })
+    const dialog = screen.getByRole('dialog', {
+      name: 'Clear completed tasks?',
+    })
     expect(dialog).toHaveTextContent('Permanently delete all 1 completed task')
 
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
@@ -154,7 +184,9 @@ describe('TaskPanel filters and bulk cleanup', () => {
     expect(screen.getByText('Draft project outline')).toBeVisible()
 
     await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
-    const confirmDialog = screen.getByRole('dialog', { name: 'Clear completed tasks?' })
+    const confirmDialog = screen.getByRole('dialog', {
+      name: 'Clear completed tasks?',
+    })
     await user.click(
       within(confirmDialog).getByRole('button', { name: 'Clear completed' }),
     )
@@ -172,7 +204,9 @@ describe('TaskPanel filters and bulk cleanup', () => {
     render(<TaskPanelHarness clearError="Could not delete completed tasks." />)
 
     await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
-    const dialog = screen.getByRole('dialog', { name: 'Clear completed tasks?' })
+    const dialog = screen.getByRole('dialog', {
+      name: 'Clear completed tasks?',
+    })
     await user.click(
       within(dialog).getByRole('button', { name: 'Clear completed' }),
     )
@@ -183,10 +217,9 @@ describe('TaskPanel filters and bulk cleanup', () => {
     expect(screen.getByText('Send weekly status')).toBeVisible()
     expect(dialog).toBeInTheDocument()
   })
-
 })
 
-describe('TaskPanel task deletion', () => {
+describe('TaskPanel deletion and loading states', () => {
   it('requires confirmation before deleting a task and updates counts', async () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness />)
@@ -203,14 +236,14 @@ describe('TaskPanel task deletion', () => {
       screen.getByRole('button', { name: 'Delete "Draft project outline"' }),
     )
     const confirmDialog = screen.getByRole('dialog', { name: 'Delete task?' })
-    await user.click(within(confirmDialog).getByRole('button', { name: 'Delete task' }))
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: 'Delete task' }),
+    )
 
     expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
     expect(screen.getByText('0 open tasks')).toBeVisible()
   })
-})
 
-describe('TaskPanel states', () => {
   it('renders loading, empty, error, and unavailable states distinctly', async () => {
     const user = userEvent.setup()
     const onRetry = vi.fn()
