@@ -10,8 +10,106 @@ interface MobileListSwitcherProps {
   onCreateRequest: () => void
 }
 
+interface MobileListSheetProps extends MobileListSwitcherProps {
+  onClose: () => void
+}
+
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+function MobileListSheet({
+  lists,
+  selectedListId,
+  status,
+  canCreate,
+  onSelectList,
+  onCreateRequest,
+  onClose,
+}: MobileListSheetProps) {
+  return (
+    <div className="mobile-list-sheet-backdrop">
+      <button
+        aria-label="Close list selector"
+        className="mobile-list-sheet-dismiss"
+        onClick={onClose}
+        tabIndex={-1}
+        type="button"
+      />
+      <div
+        aria-labelledby="mobile-list-sheet-title"
+        aria-modal="true"
+        className="mobile-list-sheet"
+        role="dialog"
+        tabIndex={-1}
+      >
+        <div className="mobile-list-sheet-handle" aria-hidden="true" />
+        <div className="mobile-list-sheet-heading">
+          <div>
+            <p className="mobile-list-context-label">WORKSPACE</p>
+            <h2 id="mobile-list-sheet-title">Choose a list</h2>
+          </div>
+          <button
+            aria-label="Close list selector"
+            className="mobile-list-sheet-close"
+            onClick={onClose}
+            type="button"
+          >
+            ×
+          </button>
+        </div>
+        {status === 'loading' ? (
+          <p className="mobile-list-sheet-message" role="status">
+            Loading your lists…
+          </p>
+        ) : status === 'error' ? (
+          <p className="mobile-list-sheet-message" role="alert">
+            Your lists could not be loaded. Try again in a moment.
+          </p>
+        ) : status === 'unavailable' ? (
+          <p className="mobile-list-sheet-message">
+            List storage is not connected yet.
+          </p>
+        ) : lists.length === 0 ? (
+          <p className="mobile-list-sheet-message">
+            You haven't created a list yet.
+          </p>
+        ) : (
+          <ul aria-label="Available lists" className="mobile-list-sheet-options">
+            {lists.map((list) => (
+              <li key={list.id}>
+                <button
+                  aria-current={list.id === selectedListId ? 'true' : undefined}
+                  className={
+                    list.id === selectedListId
+                      ? 'mobile-list-option is-selected'
+                      : 'mobile-list-option'
+                  }
+                  data-list-option
+                  onClick={() => onSelectList(list.id)}
+                  type="button"
+                >
+                  <span className="mobile-list-option-name">{list.name}</span>
+                  <span aria-hidden="true" className="mobile-list-option-check">
+                    {list.id === selectedListId ? '✓' : '›'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {canCreate && (
+          <button
+            className="mobile-list-create"
+            onClick={onCreateRequest}
+            type="button"
+          >
+            <span aria-hidden="true">＋</span> Create a new list
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export function MobileListSwitcher({
   lists,
@@ -84,6 +182,11 @@ export function MobileListSwitcher({
     setIsOpen(false)
   }
 
+  function createList() {
+    setIsOpen(false)
+    onCreateRequest()
+  }
+
   return (
     <div className="mobile-list-switcher">
       <div className="mobile-list-context">
@@ -103,90 +206,16 @@ export function MobileListSwitcher({
         Change list <span aria-hidden="true">⌄</span>
       </button>
       {isOpen && (
-        <div className="mobile-list-sheet-backdrop">
-          <button
-            aria-label="Close list selector"
-            className="mobile-list-sheet-dismiss"
-            onClick={() => setIsOpen(false)}
-            tabIndex={-1}
-            type="button"
+        <div ref={sheetRef}>
+          <MobileListSheet
+            canCreate={canCreate}
+            lists={lists}
+            onClose={() => setIsOpen(false)}
+            onCreateRequest={createList}
+            onSelectList={chooseList}
+            selectedListId={selectedListId}
+            status={status}
           />
-          <div
-            aria-labelledby="mobile-list-sheet-title"
-            aria-modal="true"
-            className="mobile-list-sheet"
-            ref={sheetRef}
-            role="dialog"
-            tabIndex={-1}
-          >
-            <div className="mobile-list-sheet-handle" aria-hidden="true" />
-            <div className="mobile-list-sheet-heading">
-              <div>
-                <p className="mobile-list-context-label">WORKSPACE</p>
-                <h2 id="mobile-list-sheet-title">Choose a list</h2>
-              </div>
-              <button
-                aria-label="Close list selector"
-                className="mobile-list-sheet-close"
-                onClick={() => setIsOpen(false)}
-                type="button"
-              >
-                ×
-              </button>
-            </div>
-            {status === 'loading' ? (
-              <p className="mobile-list-sheet-message" role="status">
-                Loading your lists…
-              </p>
-            ) : status === 'error' ? (
-              <p className="mobile-list-sheet-message" role="alert">
-                Your lists could not be loaded. Try again in a moment.
-              </p>
-            ) : status === 'unavailable' ? (
-              <p className="mobile-list-sheet-message">
-                List storage is not connected yet.
-              </p>
-            ) : lists.length === 0 ? (
-              <p className="mobile-list-sheet-message">
-                You haven't created a list yet.
-              </p>
-            ) : (
-              <ul aria-label="Available lists" className="mobile-list-sheet-options">
-                {lists.map((list) => (
-                  <li key={list.id}>
-                    <button
-                      aria-current={list.id === selectedListId ? 'true' : undefined}
-                      className={
-                        list.id === selectedListId
-                          ? 'mobile-list-option is-selected'
-                          : 'mobile-list-option'
-                      }
-                      data-list-option
-                      onClick={() => chooseList(list.id)}
-                      type="button"
-                    >
-                      <span className="mobile-list-option-name">{list.name}</span>
-                      <span aria-hidden="true" className="mobile-list-option-check">
-                        {list.id === selectedListId ? '✓' : '›'}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {canCreate && (
-              <button
-                className="mobile-list-create"
-                onClick={() => {
-                  setIsOpen(false)
-                  onCreateRequest()
-                }}
-                type="button"
-              >
-                <span aria-hidden="true">＋</span> Create a new list
-              </button>
-            )}
-          </div>
         </div>
       )}
     </div>
