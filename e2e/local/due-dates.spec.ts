@@ -15,7 +15,9 @@ test('sets, persists and clears a due date', async ({ page }) => {
   await page.getByRole('button', { name: 'Edit "Renew passport"' }).click()
   await page.getByRole('button', { name: 'Clear due date' }).last().click()
   await page.getByRole('button', { name: 'Save task' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Task updated.' })).toBeVisible()
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Task updated.' }),
+  ).toBeVisible()
 
   await page.reload()
   await expect(page.getByRole('checkbox', { name: /Renew passport/ })).toBeVisible()

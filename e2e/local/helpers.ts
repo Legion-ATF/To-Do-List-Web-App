@@ -25,5 +25,7 @@ export async function createList(page: Page, name: string) {
 export async function addTask(page: Page, text: string) {
   await page.getByLabel('Add a task').fill(text)
   await page.getByRole('button', { name: 'Add task' }).click()
-  await expect(page.getByRole('checkbox', { name: new RegExp(`"${text}"`) })).toBeVisible()
+  await expect(
+    page.getByRole('checkbox', { name: new RegExp(`"${text}"`) }),
+  ).toBeVisible()
 }
