@@ -273,7 +273,8 @@ describe('TaskPanel due dates', () => {
     render(<TaskPanelHarness initialTasks={[]} />)
 
     await user.type(screen.getByLabelText('Add a task'), 'File taxes')
-    await user.type(screen.getByLabelText('Due date (optional)'), '2000-01-01')
+    await user.click(screen.getByRole('button', { name: /Add a due date/ }))
+    await user.type(screen.getByLabelText('Due date'), '2000-01-01')
     await user.click(screen.getByRole('button', { name: 'Add task' }))
     expect(screen.getByText(/Overdue/)).toBeVisible()
 
