@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import type {
   WorkspaceListActions,
@@ -6,6 +6,7 @@ import type {
   WorkspaceListsStatus,
 } from '../types'
 import { ListNavigation } from './ListNavigation'
+import { MobileListSwitcher } from './MobileListSwitcher'
 import { Sidebar } from './Sidebar'
 import { WorkspaceDialogs } from './WorkspaceDialogs'
 import { WorkspaceEmptyState } from './WorkspaceEmptyState'
@@ -46,42 +47,19 @@ function useSignOut(onSignOut: WorkspaceShellProps['onSignOut']) {
 
 function useSharingDialog(onOpen: () => void) {
   const [sharingList, setSharingList] = useState<WorkspaceListItem | null>(null)
-  // Stable so the dialog does not reset focus on unrelated renders.
   const closeSharing = useCallback(() => setSharingList(null), [])
   const requestSharing = (list: WorkspaceListItem) => {
     onOpen()
     setSharingList(list)
   }
-
   return { sharingList, requestSharing, closeSharing }
 }
 
-function WorkspaceAlerts({
-  signOutError,
-  statusNotice,
-}: {
-  signOutError: string | null
-  statusNotice: string | null
-}) {
+function WorkspaceAlerts({ signOutError, statusNotice }: { signOutError: string | null; statusNotice: string | null }) {
   return (
     <div className="workspace-alerts">
-      {signOutError && (
-        <p
-          className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
-          role="alert"
-        >
-          {signOutError}
-        </p>
-      )}
-      {statusNotice && (
-        <p
-          aria-live="polite"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900"
-          role="status"
-        >
-          {statusNotice}
-        </p>
-      )}
+      {signOutError && <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800" role="alert">{signOutError}</p>}
+      {statusNotice && <p aria-live="polite" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm font-medium text-emerald-900" role="status">{statusNotice}</p>}
     </div>
   )
 }
@@ -97,30 +75,13 @@ interface WorkspaceMainAreaProps {
   renderSelectedList?: (selectedList: WorkspaceListItem) => ReactNode
 }
 
-function WorkspaceMainArea({
-  signOutError,
-  statusNotice,
-  selectedList,
-  listsStatus,
-  hasLists,
-  canCreate,
-  onCreateRequest,
-  renderSelectedList,
-}: WorkspaceMainAreaProps) {
+function WorkspaceMainArea({ signOutError, statusNotice, selectedList, listsStatus, hasLists, canCreate, onCreateRequest, renderSelectedList }: WorkspaceMainAreaProps) {
   return (
     <main className="workspace-main" id="main-content">
       <div className="workspace-content">
         <WorkspaceAlerts signOutError={signOutError} statusNotice={statusNotice} />
-        {selectedList && renderSelectedList ? (
-          renderSelectedList(selectedList)
-        ) : (
-          <WorkspaceEmptyState
-            canCreate={canCreate}
-            hasLists={hasLists}
-            listsStatus={listsStatus}
-            onCreateRequest={onCreateRequest}
-            selectedList={selectedList}
-          />
+        {selectedList && renderSelectedList ? renderSelectedList(selectedList) : (
+          <WorkspaceEmptyState canCreate={canCreate} hasLists={hasLists} listsStatus={listsStatus} onCreateRequest={onCreateRequest} selectedList={selectedList} />
         )}
       </div>
     </main>
@@ -128,68 +89,53 @@ function WorkspaceMainArea({
 }
 
 export function WorkspaceShell({
-  userEmail,
-  userId,
-  onLeftList,
-  lists,
-  listsStatus,
-  listsErrorMessage = null,
-  selectedListId,
-  onSelectList,
-  onSignOut,
-  onCreateList,
-  onRenameList,
-  onDeleteList,
-  onRetryLoad,
-  renderSelectedList,
+  userEmail, userId, onLeftList, lists, listsStatus, listsErrorMessage = null,
+  selectedListId, onSelectList, onSignOut, onCreateList, onRenameList,
+  onDeleteList, onRetryLoad, renderSelectedList,
 }: WorkspaceShellProps) {
-  const sidebarId = useId()
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const { isSigningOut, signOutError, signOut } = useSignOut(onSignOut)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [renamingList, setRenamingList] = useState<WorkspaceListItem | null>(null)
   const [deletingList, setDeletingList] = useState<WorkspaceListItem | null>(null)
-
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
   const canCreate = Boolean(onCreateList) && listsStatus !== 'unavailable'
-  const closeMobileNav = useCallback(() => setIsMobileNavOpen(false), [])
+  const closeMobileNav = useCallback(() => {}, [])
   const { sharingList, requestSharing, closeSharing } = useSharingDialog(closeMobileNav)
 
   return (
     <div className="app-shell" data-workspace-shell>
       <WorkspaceHeader
-        isMobileNavOpen={isMobileNavOpen}
+        isMobileNavOpen={false}
         isSigningOut={isSigningOut}
         onSignOut={() => void signOut()}
-        onToggleMobileNav={() => setIsMobileNavOpen((open) => !open)}
-        sidebarId={sidebarId}
+        onToggleMobileNav={() => {}}
+        sidebarId="workspace-lists"
         userEmail={userEmail}
       />
 
+      <MobileListSwitcher
+        canCreate={canCreate}
+        lists={lists}
+        onCreateRequest={() => setIsCreateOpen(true)}
+        onSelectList={onSelectList}
+        selectedListId={selectedListId}
+        status={listsStatus}
+      />
+
       <div className="workspace-frame">
-        <Sidebar
-          id={sidebarId}
-          isMobileOpen={isMobileNavOpen}
-          onCloseMobile={closeMobileNav}
-        >
+        <Sidebar id="workspace-lists" isMobileOpen={false} onCloseMobile={closeMobileNav}>
           <ListNavigation
             canCreate={canCreate}
             canManage={Boolean(onRenameList || onDeleteList)}
             errorMessage={listsErrorMessage}
             lists={lists}
-            onCreateRequest={() => {
-              setIsMobileNavOpen(false)
-              setIsCreateOpen(true)
-            }}
+            onCreateRequest={() => setIsCreateOpen(true)}
             onDeleteRequest={onDeleteList ? setDeletingList : undefined}
             onRenameRequest={onRenameList ? setRenamingList : undefined}
             onRetry={onRetryLoad}
             onShareRequest={userId ? requestSharing : undefined}
-            onSelectList={(listId) => {
-              onSelectList(listId)
-              setIsMobileNavOpen(false)
-            }}
+            onSelectList={onSelectList}
             selectedListId={selectedListId}
             status={listsStatus}
           />
