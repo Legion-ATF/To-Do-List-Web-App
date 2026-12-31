@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import type { TaskActions, TaskItem, TaskListStatus } from '../types'
-import { ClearCompletedTasksDialog } from './ClearCompletedTasksDialog'
-import { DeleteTaskDialog } from './DeleteTaskDialog'
+import type { TaskActions, TaskFilter, TaskItem, TaskListStatus } from '../types'
+import { TaskFilterControls } from './TaskFilterControls'
+import { TaskPanelDialogs } from './TaskPanelDialogs'
+import { TaskPanelHeader } from './TaskPanelHeader'
 import { TaskCreateForm } from './TaskCreateForm'
 import { TaskRow } from './TaskRow'
 
@@ -12,14 +13,6 @@ interface TaskPanelProps extends TaskActions {
   errorMessage?: string | null
   openItemCount: number | null
 }
-
-type TaskFilter = 'all' | 'open' | 'done'
-
-const taskFilters: Array<{ value: TaskFilter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'open', label: 'Open' },
-  { value: 'done', label: 'Done' },
-]
 
 function TaskStatusAlerts({
   error,
@@ -162,6 +155,33 @@ function TaskListContent({
   )
 }
 
+function matchesTaskFilter(task: TaskItem, filter: TaskFilter) {
+  switch (filter) {
+    case 'open':
+      return !task.isDone
+    case 'done':
+      return task.isDone
+    case 'all':
+      return true
+  }
+}
+
+function filterEmptyMessage(filter: TaskFilter) {
+  switch (filter) {
+    case 'open':
+      return 'There are no open tasks in this list.'
+    case 'done':
+      return 'There are no completed tasks in this list.'
+    case 'all':
+      return 'There are no tasks to show.'
+  }
+}
+
+function openTaskCountLabel(count: number | null) {
+  if (count === null) return 'Open task count unavailable'
+  return `${count} open ${count === 1 ? 'task' : 'tasks'}`
+}
+
 export function TaskPanel({
   listName,
   tasks,
@@ -182,139 +202,74 @@ export function TaskPanel({
   const [filter, setFilter] = useState<TaskFilter>('all')
 
   const completedTaskCount = tasks.filter((task) => task.isDone).length
-  const visibleTasks = tasks.filter((task) => {
-    if (filter === 'open') return !task.isDone
-    if (filter === 'done') return task.isDone
-    return true
-  })
+  const visibleTasks = tasks.filter((task) => matchesTaskFilter(task, filter))
+  const canCreateTask = Boolean(onCreateTask && status !== 'unavailable')
+  const showTaskFilters = status === 'ready' && tasks.length > 0
 
-  const countText =
-    openItemCount === null
-      ? 'Open task count unavailable'
-      : `${openItemCount} open ${openItemCount === 1 ? 'task' : 'tasks'}`
+  function handleActionError(message: string) {
+    setNotice(null)
+    setActionError(message)
+  }
+
+  function handleSuccessNotice(message: string) {
+    setActionError(null)
+    setNotice(message)
+  }
 
   return (
     <section className="rounded-3xl border border-stone-200 bg-white p-5 shadow-xs sm:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-100 pb-4">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-800">
-            Selected list
-          </p>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight text-slate-900">
-            {listName}
-          </h1>
-        </div>
-        <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-slate-700">
-          {countText}
-        </span>
-      </div>
+      <TaskPanelHeader
+        listName={listName}
+        openTaskCountLabel={openTaskCountLabel(openItemCount)}
+      />
 
       <div className="mt-5 space-y-5">
-        {onCreateTask && status !== 'unavailable' && (
+        {canCreateTask && onCreateTask && (
           <TaskCreateForm
             disabled={status === 'loading'}
             onCreateTask={onCreateTask}
-            onSuccessNotice={(msg) => {
-              setActionError(null)
-              setNotice(msg)
-            }}
+            onSuccessNotice={handleSuccessNotice}
           />
         )}
 
         <TaskStatusAlerts error={actionError} notice={notice} />
 
-        {status === 'ready' && tasks.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div aria-label="Filter tasks" className="flex flex-wrap gap-1.5" role="group">
-              {taskFilters.map((item) => (
-                <button
-                  aria-pressed={filter === item.value}
-                  className={`min-h-9 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
-                    filter === item.value
-                      ? 'border-emerald-900 bg-emerald-950 text-white'
-                      : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-100'
-                  }`}
-                  key={item.value}
-                  onClick={() => setFilter(item.value)}
-                  type="button"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            {onClearCompletedTasks && completedTaskCount > 0 && (
-              <button
-                className="min-h-9 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
-                onClick={() => setIsClearDialogOpen(true)}
-                type="button"
-              >
-                Clear completed ({completedTaskCount})
-              </button>
-            )}
-          </div>
+        {showTaskFilters && (
+          <TaskFilterControls
+            completedTaskCount={completedTaskCount}
+            filter={filter}
+            onClearRequest={() => setIsClearDialogOpen(true)}
+            onFilterChange={setFilter}
+            showClearCompleted={Boolean(onClearCompletedTasks)}
+          />
         )}
 
         <TaskListContent
-          emptyMessage={
-            filter === 'open'
-              ? 'There are no open tasks in this list.'
-              : filter === 'done'
-                ? 'There are no completed tasks in this list.'
-                : 'There are no tasks to show.'
-          }
+          emptyMessage={filterEmptyMessage(filter)}
           errorMessage={errorMessage}
           hasTasks={tasks.length > 0}
           listName={listName}
           onDeleteRequest={onDeleteTask ? setDeletingTask : undefined}
           onEditTask={onEditTask}
-          onError={(msg) => {
-            setNotice(null)
-            setActionError(msg)
-          }}
+          onError={handleActionError}
           onRetryTasks={onRetryTasks}
-          onSuccessNotice={(msg) => {
-            setActionError(null)
-            setNotice(msg)
-          }}
+          onSuccessNotice={handleSuccessNotice}
           onToggleTask={onToggleTask}
           status={status}
           tasks={visibleTasks}
         />
       </div>
 
-      {onDeleteTask && (
-        <DeleteTaskDialog
-          onClose={() => setDeletingTask(null)}
-          onConfirm={async (taskId) => {
-            const result = await onDeleteTask(taskId)
-            if (!result.error) {
-              setActionError(null)
-              setNotice('Task deleted.')
-            }
-            return result
-          }}
-          task={deletingTask}
-        />
-      )}
-
-      {onClearCompletedTasks && (
-        <ClearCompletedTasksDialog
-          completedCount={completedTaskCount}
-          isOpen={isClearDialogOpen}
-          onClose={() => setIsClearDialogOpen(false)}
-          onConfirm={async () => {
-            const result = await onClearCompletedTasks()
-            if (!result.error) {
-              setActionError(null)
-              setNotice(
-                `${completedTaskCount} completed ${completedTaskCount === 1 ? 'task' : 'tasks'} cleared.`,
-              )
-            }
-            return result
-          }}
-        />
-      )}
+      <TaskPanelDialogs
+        clearCompletedTaskCount={completedTaskCount}
+        deletingTask={deletingTask}
+        isClearDialogOpen={isClearDialogOpen}
+        onClearCompletedTasks={onClearCompletedTasks}
+        onCloseClearDialog={() => setIsClearDialogOpen(false)}
+        onCloseDeleteDialog={() => setDeletingTask(null)}
+        onDeleteTask={onDeleteTask}
+        onSuccessNotice={handleSuccessNotice}
+      />
     </section>
   )
 }
