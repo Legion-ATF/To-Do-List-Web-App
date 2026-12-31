@@ -59,7 +59,7 @@ GitHub Actions also runs the quality workflow for pull requests and pushes to `m
 
 ## Known release checks
 
-The Team Legion Supabase schema and RLS migrations are applied. The Vercel Production deployment is Ready from main commit `695e8174dc67965e3db9b8f0504488ebbffb7dc7`.
+The Team Legion Supabase schema and RLS migrations are applied. The Vercel Production deployment is Ready at the live URL above and tracks `main`; check Vercel for the currently deployed commit.
 
 Before describing the submission as fully accepted, complete these live checks:
 
