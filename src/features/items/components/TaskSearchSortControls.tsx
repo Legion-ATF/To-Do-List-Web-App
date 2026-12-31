@@ -52,7 +52,7 @@ export function TaskSearchSortControls({
             }}
             type="button"
           >
-            Clear
+            Clear search
           </button>
         )}
       </div>

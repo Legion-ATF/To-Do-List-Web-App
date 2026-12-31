@@ -138,6 +138,7 @@ export function ListNavigation({
       <div className="workspace-nav-heading">
         <h2 className="workspace-nav-title">Your lists</h2>
         <button
+          aria-label="+ New list"
           className="workspace-new-list-button"
           disabled={!canCreate}
           onClick={onCreateRequest}
