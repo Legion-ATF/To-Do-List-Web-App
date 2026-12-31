@@ -157,6 +157,17 @@ export function AuthFormView({
             />
           </form>
 
+          {!isSignUp && (
+            <p className="mt-4 text-center text-sm">
+              <RouteLink
+                className="font-semibold text-emerald-900 underline underline-offset-4"
+                to="/forgot-password"
+              >
+                Forgot password?
+              </RouteLink>
+            </p>
+          )}
+
           <p className="mt-6 text-center text-sm text-slate-600">
             {isSignUp ? 'Already have an account?' : 'New to the app?'}{' '}
             <RouteLink

@@ -12,6 +12,10 @@ const AUTH_ERROR_MESSAGES: Array<{ patterns: string[]; message: string }> = [
     message: 'An account with this email already exists. Sign in instead.',
   },
   {
+    patterns: ['different from the old password'],
+    message: 'Choose a password you have not used before.',
+  },
+  {
     patterns: ['email not confirmed'],
     message: 'Please confirm your email address before signing in.',
   },

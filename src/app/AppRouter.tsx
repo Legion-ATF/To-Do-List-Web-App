@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { navigate, RouteLink, usePathname } from './navigation'
 import { AuthForm } from '../features/auth/components/AuthForm'
+import { ForgotPasswordPage } from '../features/auth/components/ForgotPasswordPage'
+import { ResetPasswordPage } from '../features/auth/components/ResetPasswordPage'
 import {
   ProtectedRoute,
   PublicOnlyRoute,
@@ -170,6 +172,17 @@ export function AppRouter() {
       </PublicOnlyRoute>
     )
   }
+
+  if (pathname === '/forgot-password') {
+    return (
+      <PublicOnlyRoute>
+        <ForgotPasswordPage />
+      </PublicOnlyRoute>
+    )
+  }
+
+  // Not public-only: following the emailed link signs the user in first.
+  if (pathname === '/reset-password') return <ResetPasswordPage />
 
   if (pathname === '/app') {
     return (

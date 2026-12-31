@@ -15,4 +15,6 @@ export interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<AuthActionResult>
   signUp: (email: string, password: string) => Promise<SignUpResult>
   signOut: () => Promise<AuthActionResult>
+  requestPasswordReset: (email: string) => Promise<AuthActionResult>
+  updatePassword: (password: string) => Promise<AuthActionResult>
 }
