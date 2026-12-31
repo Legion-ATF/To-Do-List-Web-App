@@ -1,8 +1,13 @@
 import type { WorkspaceListItem, WorkspaceMutationResult } from '../types'
 import { DeleteListDialog } from './DeleteListDialog'
 import { ListFormDialog } from './ListFormDialog'
+import { ListSharingDialog } from './ListSharingDialog'
 
 interface WorkspaceDialogsProps {
+  sharingList: WorkspaceListItem | null
+  userId?: string
+  onCloseSharing: () => void
+  onLeftList?: () => void
   isCreateOpen: boolean
   renamingList: WorkspaceListItem | null
   deletingList: WorkspaceListItem | null
@@ -16,6 +21,10 @@ interface WorkspaceDialogsProps {
 }
 
 export function WorkspaceDialogs({
+  sharingList,
+  userId,
+  onCloseSharing,
+  onLeftList,
   isCreateOpen,
   renamingList,
   deletingList,
@@ -53,6 +62,20 @@ export function WorkspaceDialogs({
             const result = await onRenameList(renamingList.id, name)
             if (!result.error) onNotice(`List renamed to "${name}".`)
             return result
+          }}
+        />
+      )}
+
+      {sharingList && userId && (
+        <ListSharingDialog
+          currentUserId={userId}
+          key={sharingList.id}
+          list={sharingList}
+          onClose={onCloseSharing}
+          onLeft={() => {
+            onCloseSharing()
+            onNotice(`You left "${sharingList.name}".`)
+            onLeftList?.()
           }}
         />
       )}

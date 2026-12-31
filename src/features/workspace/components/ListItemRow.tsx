@@ -7,6 +7,62 @@ interface ListItemRowProps {
   onSelect: (listId: string) => void
   onRenameRequest?: (list: WorkspaceListItem) => void
   onDeleteRequest?: (list: WorkspaceListItem) => void
+  onShareRequest?: (list: WorkspaceListItem) => void
+}
+
+type ListItemActionsProps = Pick<
+  ListItemRowProps,
+  'list' | 'onRenameRequest' | 'onDeleteRequest' | 'onShareRequest'
+>
+
+const actionClassName = 'grid size-9 place-items-center rounded-lg text-xs font-medium'
+
+function ListItemActions({
+  list,
+  onRenameRequest,
+  onDeleteRequest,
+  onShareRequest,
+}: ListItemActionsProps) {
+  // Renaming and deleting are owner-only; members can only leave.
+  const isOwner = !list.isSharedWithMe
+
+  return (
+    <div className="flex items-center justify-end gap-0.5">
+      {onShareRequest && (
+        <button
+          aria-label={`Sharing options for ${list.name}`}
+          className={`${actionClassName} text-slate-600 hover:bg-white hover:text-slate-900`}
+          onClick={() => onShareRequest(list)}
+          title="Sharing"
+          type="button"
+        >
+          <span aria-hidden="true">👥</span>
+        </button>
+      )}
+      {isOwner && onRenameRequest && (
+        <button
+          aria-label={`Rename ${list.name}`}
+          className={`${actionClassName} text-slate-600 hover:bg-white hover:text-slate-900`}
+          onClick={() => onRenameRequest(list)}
+          title="Rename list"
+          type="button"
+        >
+          <span aria-hidden="true">✎</span>
+        </button>
+      )}
+      {isOwner && onDeleteRequest && (
+        <button
+          aria-label={`Delete ${list.name}`}
+          className={`${actionClassName} text-rose-700 hover:bg-rose-50 hover:text-rose-900`}
+          onClick={() => onDeleteRequest(list)}
+          title="Delete list"
+          type="button"
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      )}
+    </div>
+  )
 }
 
 export function ListItemRow({
@@ -16,6 +72,7 @@ export function ListItemRow({
   onSelect,
   onRenameRequest,
   onDeleteRequest,
+  onShareRequest,
 }: ListItemRowProps) {
   const countLabel =
     list.openItemCount === null
@@ -24,7 +81,7 @@ export function ListItemRow({
 
   return (
     <li
-      className={`group flex items-center gap-1.5 rounded-xl border p-1 transition-colors ${
+      className={`group flex flex-col rounded-xl border p-1 transition-colors ${
         isSelected
           ? 'border-emerald-700 bg-emerald-50/90 text-emerald-950 shadow-xs'
           : 'border-transparent text-slate-700 hover:border-stone-200 hover:bg-stone-100/80'
@@ -32,7 +89,7 @@ export function ListItemRow({
     >
       <button
         aria-current={isSelected ? 'page' : undefined}
-        className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left"
+        className="flex min-h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left"
         onClick={() => onSelect(list.id)}
         type="button"
       >
@@ -50,6 +107,11 @@ export function ListItemRow({
           >
             {list.name}
           </span>
+          {list.isSharedWithMe && (
+            <span className="shrink-0 text-[11px] font-semibold text-slate-600">
+              Shared
+            </span>
+          )}
         </span>
 
         <span
@@ -63,30 +125,12 @@ export function ListItemRow({
       </button>
 
       {canManage && (
-        <div className="flex shrink-0 items-center gap-0.5">
-          {onRenameRequest && (
-            <button
-              aria-label={`Rename ${list.name}`}
-              className="grid size-9 place-items-center rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900"
-              onClick={() => onRenameRequest(list)}
-              title="Rename list"
-              type="button"
-            >
-              <span aria-hidden="true">✎</span>
-            </button>
-          )}
-          {onDeleteRequest && (
-            <button
-              aria-label={`Delete ${list.name}`}
-              className="grid size-9 place-items-center rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 hover:text-rose-900"
-              onClick={() => onDeleteRequest(list)}
-              title="Delete list"
-              type="button"
-            >
-              <span aria-hidden="true">✕</span>
-            </button>
-          )}
-        </div>
+        <ListItemActions
+          list={list}
+          onDeleteRequest={onDeleteRequest}
+          onRenameRequest={onRenameRequest}
+          onShareRequest={onShareRequest}
+        />
       )}
     </li>
   )

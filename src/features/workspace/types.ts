@@ -3,6 +3,8 @@ export interface WorkspaceListItem {
   name: string
   /** Number of incomplete tasks, or null when counts are unavailable/loading. */
   openItemCount: number | null
+  /** True when someone else owns the list. */
+  isSharedWithMe?: boolean
 }
 
 export type WorkspaceListsStatus = 'loading' | 'ready' | 'error' | 'unavailable'

@@ -12,6 +12,7 @@ interface ListNavigationProps {
   onCreateRequest: () => void
   onRenameRequest?: (list: WorkspaceListItem) => void
   onDeleteRequest?: (list: WorkspaceListItem) => void
+  onShareRequest?: (list: WorkspaceListItem) => void
   onRetry?: () => void
 }
 
@@ -26,8 +27,18 @@ export function ListNavigation({
   onCreateRequest,
   onRenameRequest,
   onDeleteRequest,
+  onShareRequest,
   onRetry,
 }: ListNavigationProps) {
+  const rowProps = (listId: string) => ({
+    canManage,
+    isSelected: listId === selectedListId,
+    onDeleteRequest,
+    onRenameRequest,
+    onSelect: onSelectList,
+    onShareRequest,
+  })
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between gap-2 pb-3">
@@ -104,15 +115,7 @@ export function ListNavigation({
       {status === 'ready' && lists.length > 0 && (
         <ul aria-label="Your lists" className="space-y-1">
           {lists.map((list) => (
-            <ListItemRow
-              canManage={canManage}
-              isSelected={list.id === selectedListId}
-              key={list.id}
-              list={list}
-              onDeleteRequest={onDeleteRequest}
-              onRenameRequest={onRenameRequest}
-              onSelect={onSelectList}
-            />
+            <ListItemRow key={list.id} list={list} {...rowProps(list.id)} />
           ))}
         </ul>
       )}

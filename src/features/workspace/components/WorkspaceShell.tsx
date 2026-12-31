@@ -13,6 +13,9 @@ import { WorkspaceHeader } from './WorkspaceHeader'
 
 export interface WorkspaceShellProps extends WorkspaceListActions {
   userEmail: string
+  /** Enables sharing controls when provided. */
+  userId?: string
+  onLeftList?: () => void
   lists: WorkspaceListItem[]
   listsStatus: WorkspaceListsStatus
   listsErrorMessage?: string | null
@@ -22,19 +25,35 @@ export interface WorkspaceShellProps extends WorkspaceListActions {
   renderSelectedList?: (selectedList: WorkspaceListItem) => ReactNode
 }
 
-async function runSignOut(
-  onSignOut: WorkspaceShellProps['onSignOut'],
-  setIsSigningOut: (value: boolean) => void,
-  setSignOutError: (value: string | null) => void,
-) {
-  setSignOutError(null)
-  setIsSigningOut(true)
-  try {
-    const result = await onSignOut()
-    if (result.error) setSignOutError(result.error)
-  } finally {
-    setIsSigningOut(false)
+function useSignOut(onSignOut: WorkspaceShellProps['onSignOut']) {
+  const [isSigningOut, setIsSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState<string | null>(null)
+
+  async function signOut() {
+    if (isSigningOut) return
+    setSignOutError(null)
+    setIsSigningOut(true)
+    try {
+      const result = await onSignOut()
+      if (result.error) setSignOutError(result.error)
+    } finally {
+      setIsSigningOut(false)
+    }
   }
+
+  return { isSigningOut, signOutError, signOut }
+}
+
+function useSharingDialog(onOpen: () => void) {
+  const [sharingList, setSharingList] = useState<WorkspaceListItem | null>(null)
+  // Stable so the dialog does not reset focus on unrelated renders.
+  const closeSharing = useCallback(() => setSharingList(null), [])
+  const requestSharing = (list: WorkspaceListItem) => {
+    onOpen()
+    setSharingList(list)
+  }
+
+  return { sharingList, requestSharing, closeSharing }
 }
 
 function WorkspaceAlerts({
@@ -110,6 +129,8 @@ function WorkspaceMainArea({
 
 export function WorkspaceShell({
   userEmail,
+  userId,
+  onLeftList,
   lists,
   listsStatus,
   listsErrorMessage = null,
@@ -124,8 +145,7 @@ export function WorkspaceShell({
 }: WorkspaceShellProps) {
   const sidebarId = useId()
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
-  const [isSigningOut, setIsSigningOut] = useState(false)
-  const [signOutError, setSignOutError] = useState<string | null>(null)
+  const { isSigningOut, signOutError, signOut } = useSignOut(onSignOut)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [renamingList, setRenamingList] = useState<WorkspaceListItem | null>(null)
@@ -134,6 +154,7 @@ export function WorkspaceShell({
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
   const canCreate = Boolean(onCreateList) && listsStatus !== 'unavailable'
   const closeMobileNav = useCallback(() => setIsMobileNavOpen(false), [])
+  const { sharingList, requestSharing, closeSharing } = useSharingDialog(closeMobileNav)
 
   return (
     <div
@@ -143,11 +164,7 @@ export function WorkspaceShell({
       <WorkspaceHeader
         isMobileNavOpen={isMobileNavOpen}
         isSigningOut={isSigningOut}
-        onSignOut={() => {
-          if (!isSigningOut) {
-            void runSignOut(onSignOut, setIsSigningOut, setSignOutError)
-          }
-        }}
+        onSignOut={() => void signOut()}
         onToggleMobileNav={() => setIsMobileNavOpen((open) => !open)}
         sidebarId={sidebarId}
         userEmail={userEmail}
@@ -171,6 +188,7 @@ export function WorkspaceShell({
             onDeleteRequest={onDeleteList ? setDeletingList : undefined}
             onRenameRequest={onRenameList ? setRenamingList : undefined}
             onRetry={onRetryLoad}
+            onShareRequest={userId ? requestSharing : undefined}
             onSelectList={(listId) => {
               onSelectList(listId)
               setIsMobileNavOpen(false)
@@ -198,6 +216,10 @@ export function WorkspaceShell({
         onCloseCreate={() => setIsCreateOpen(false)}
         onCloseDelete={() => setDeletingList(null)}
         onCloseRename={() => setRenamingList(null)}
+        onCloseSharing={closeSharing}
+        onLeftList={onLeftList}
+        sharingList={sharingList}
+        userId={userId}
         onCreateList={onCreateList}
         onDeleteList={onDeleteList}
         onNotice={setStatusNotice}
