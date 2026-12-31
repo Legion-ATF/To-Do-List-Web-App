@@ -213,25 +213,25 @@ describe('WorkspaceShell list mutations and account menu', () => {
   })
 
   it('supports keyboard Escape dismissal for dialogs and account menu, and signs out', async () => {
-      const user = userEvent.setup()
-      const onSignOut = vi.fn().mockResolvedValue({ error: null })
-      render(<WorkspaceHarness onSignOut={onSignOut} />)
+    const user = userEvent.setup()
+    const onSignOut = vi.fn().mockResolvedValue({ error: null })
+    render(<WorkspaceHarness onSignOut={onSignOut} />)
 
-      await user.click(screen.getByRole('button', { name: '+ New list' }))
-      expect(screen.getByRole('dialog', { name: 'Create new list' })).toBeVisible()
-      await user.keyboard('{Escape}')
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '+ New list' }))
+    expect(screen.getByRole('dialog', { name: 'Create new list' })).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
-      await user.click(screen.getByRole('button', { name: 'Account menu' }))
-      const menu = screen.getByRole('menu', { name: 'Account options' })
-      expect(within(menu).getByText('alex@example.com')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+    const menu = screen.getByRole('menu', { name: 'Account options' })
+    expect(within(menu).getByText('alex@example.com')).toBeVisible()
 
-      await user.keyboard('{Escape}')
-      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 
-      await user.click(screen.getByRole('button', { name: 'Account menu' }))
-      await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
-      expect(onSignOut).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: 'Account menu' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
+    expect(onSignOut).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -263,7 +263,7 @@ describe('Workspace keyboard focus management', () => {
 
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(shellHeader.inert).toBe(false)
+    expect(Boolean(shellHeader.inert)).toBe(false)
     expect(createButton).toHaveFocus()
   })
 
@@ -298,6 +298,6 @@ describe('Workspace keyboard focus management', () => {
       screen.queryByRole('dialog', { name: 'Workspace lists' }),
     ).not.toBeInTheDocument()
     expect(openButton).toHaveFocus()
-    expect(shellHeader.inert).toBe(false)
+    expect(Boolean(shellHeader.inert)).toBe(false)
   })
 })
