@@ -29,7 +29,18 @@ Set them for the Preview and Production environments (and Development only if Ve
 
 ## Supabase Auth URL configuration
 
-After the Vercel production domain and preview-domain pattern are known, configure the Supabase Auth Site URL and allowed redirect URLs to include the production domain and the preview URLs used for testing. Keep localhost development URLs as required. Do not enter a guessed URL; use the actual Vercel-assigned domain.
+Current Production settings (31 December 2026):
+
+| Setting | Value |
+|---|---|
+| Site URL | `https://to-do-list-web-app-flax-three.vercel.app` |
+| Redirect URLs | the Site URL followed by `/app` and `/reset-password` |
+| Confirm email | Off |
+| Custom SMTP | Not configured |
+
+Turn "Confirm email" on only after configuring custom SMTP, or new users outside the Supabase project team will not receive the confirmation link.
+
+When the domain changes, configure the Supabase Auth Site URL and allowed redirect URLs to include the production domain and the preview URLs used for testing. Keep localhost development URLs as required. Do not enter a guessed URL; use the actual Vercel-assigned domain.
 
 ## Deployment verification checklist
 

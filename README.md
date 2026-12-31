@@ -5,6 +5,16 @@ A responsive to-do list app with email/password accounts, personal lists and ser
 **Live app:** https://to-do-list-web-app-flax-three.vercel.app  
 **Source:** https://github.com/Legion-ATF/To-Do-List-Web-App
 
+## Judge access
+
+| | |
+|---|---|
+| Sign in at | https://to-do-list-web-app-flax-three.vercel.app/login |
+| Email | `judge@todo.com` |
+| Password | `JudgeDemo-2027` |
+
+The account has two lists with open, completed and overdue tasks. It is a demo account published in a public repository, so anyone can change its data. Do not store anything private in it.
+
 ## Features
 
 - Sign up, sign in and sign out; sessions persist across refreshes.
@@ -87,7 +97,7 @@ GitHub Actions also runs the quality workflow for pull requests and pushes to `m
 
 On 31 December 2026, automated runs against Production passed for sign-up, login, logout, error messages, session persistence, list and task actions, list sharing, and two-account isolation through both the app and direct API requests.
 
-Do not commit judge passwords, access tokens, session data or service-role keys.
+Apart from the demo judge account above, do not commit passwords, access tokens, session data or service-role keys.
 
 ## Further documentation
 
