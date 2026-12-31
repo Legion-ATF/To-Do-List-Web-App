@@ -10,6 +10,7 @@ interface TaskHarnessProps {
   status?: TaskListStatus
   errorMessage?: string | null
   onRetryTasks?: () => void
+  clearError?: string | null
 }
 
 function TaskPanelHarness({
@@ -20,6 +21,7 @@ function TaskPanelHarness({
   status = 'ready',
   errorMessage = null,
   onRetryTasks,
+  clearError = null,
 }: TaskHarnessProps) {
   const [tasks, setTasks] = useState<TaskItem[]>(initialTasks)
   const openCount = tasks.filter((item) => !item.isDone).length
@@ -46,6 +48,11 @@ function TaskPanelHarness({
         return { error: null }
       }}
       onRetryTasks={onRetryTasks}
+      onClearCompletedTasks={async () => {
+        if (clearError) return { error: clearError }
+        setTasks((current) => current.filter((item) => !item.isDone))
+        return { error: null }
+      }}
       onToggleTask={async (taskId, nextDone) => {
         setTasks((current) =>
           current.map((item) =>
@@ -115,6 +122,73 @@ describe('TaskPanel CRUD and completion workflows', () => {
       screen.getByRole('checkbox', { name: 'Reopen "Draft project outline"' }),
     )
     expect(screen.getByText('1 open task')).toBeVisible()
+  })
+
+  it('filters all, open and completed tasks without changing the source list', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness />)
+
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Open', exact: true }))
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Open', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Done', exact: true }))
+    expect(screen.queryByText('Draft project outline')).not.toBeInTheDocument()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'All', exact: true }))
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+  })
+
+  it('confirms before clearing completed tasks and keeps open tasks intact', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness />)
+
+    await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
+    const dialog = screen.getByRole('dialog', { name: 'Clear completed tasks?' })
+    expect(dialog).toHaveTextContent('Permanently delete all 1 completed task')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
+    const confirmDialog = screen.getByRole('dialog', { name: 'Clear completed tasks?' })
+    await user.click(
+      within(confirmDialog).getByRole('button', { name: 'Clear completed' }),
+    )
+
+    expect(screen.queryByText('Send weekly status')).not.toBeInTheDocument()
+    expect(screen.getByText('Draft project outline')).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('1 completed task cleared.')
+    expect(
+      screen.queryByRole('button', { name: 'Clear completed (1)' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('keeps the clear dialog open and reports a failed bulk delete', async () => {
+    const user = userEvent.setup()
+    render(<TaskPanelHarness clearError="Could not delete completed tasks." />)
+
+    await user.click(screen.getByRole('button', { name: 'Clear completed (1)' }))
+    const dialog = screen.getByRole('dialog', { name: 'Clear completed tasks?' })
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Clear completed' }),
+    )
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Could not delete completed tasks.',
+    )
+    expect(screen.getByText('Send weekly status')).toBeVisible()
+    expect(dialog).toBeInTheDocument()
   })
 
   it('requires confirmation before deleting a task and updates counts', async () => {
