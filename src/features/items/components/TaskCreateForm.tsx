@@ -18,6 +18,78 @@ interface TaskCreateDialogProps extends Omit<TaskCreateFormProps, 'disabled'> {
   onClose: () => void
 }
 
+interface TaskCreateDialogFormProps {
+  inputId: string
+  errorId: string
+  text: string
+  dueDate: string
+  error: string | null
+  isSubmitting: boolean
+  onTextChange: (value: string) => void
+  onDueDateChange: (value: string) => void
+  onCancel: () => void
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+}
+
+function TaskCreateDialogForm({
+  inputId,
+  errorId,
+  text,
+  dueDate,
+  error,
+  isSubmitting,
+  onTextChange,
+  onDueDateChange,
+  onCancel,
+  onSubmit,
+}: TaskCreateDialogFormProps) {
+  return (
+    <form className="task-create-form" noValidate onSubmit={onSubmit}>
+      <label className="field-label" htmlFor={inputId}>
+        Task
+      </label>
+      <input
+        aria-describedby={error ? errorId : undefined}
+        aria-invalid={Boolean(error)}
+        autoComplete="off"
+        className="field"
+        disabled={isSubmitting}
+        id={inputId}
+        maxLength={MAX_TASK_TEXT_LENGTH + 10}
+        onChange={(event) => onTextChange(event.target.value)}
+        placeholder="What needs to be done?"
+        type="text"
+        value={text}
+      />
+      <DueDateField
+        disabled={isSubmitting}
+        label="Due date (optional)"
+        onChange={onDueDateChange}
+        value={dueDate}
+      />
+      {error && (
+        <Notice id={errorId} role="alert" tone="danger">
+          {error}
+        </Notice>
+      )}
+      <div className="dialog-actions">
+        <button
+          className="btn btn-secondary"
+          disabled={isSubmitting}
+          onClick={onCancel}
+          type="button"
+        >
+          Cancel
+        </button>
+        <button className="btn btn-primary" disabled={isSubmitting} type="submit">
+          <Plus aria-hidden="true" size={18} />
+          {isSubmitting ? 'Adding task…' : 'Add task'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function TaskCreateDialog({
   isOpen,
   onClose,
@@ -42,13 +114,11 @@ function TaskCreateDialog({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (isSubmitting) return
-
     const validation = validateTaskText(text)
     if (validation.error) {
       setError(validation.error)
       return
     }
-
     setError(null)
     setIsSubmitting(true)
     try {
@@ -76,52 +146,21 @@ function TaskCreateDialog({
       onClose={closeAndReset}
       title="Add a task"
     >
-      <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
-        <label className="field-label" htmlFor={inputId}>
-          Task
-        </label>
-        <input
-          aria-describedby={error ? errorId : undefined}
-          aria-invalid={Boolean(error)}
-          autoComplete="off"
-          className="field"
-          disabled={isSubmitting}
-          id={inputId}
-          maxLength={MAX_TASK_TEXT_LENGTH + 10}
-          onChange={(event) => {
-            setText(event.target.value)
-            if (error) setError(null)
-          }}
-          placeholder="What needs to be done?"
-          type="text"
-          value={text}
-        />
-        <DueDateField
-          disabled={isSubmitting}
-          label="Due date (optional)"
-          onChange={setDueDate}
-          value={dueDate}
-        />
-        {error && (
-          <Notice id={errorId} role="alert" tone="danger">
-            {error}
-          </Notice>
-        )}
-        <div className="dialog-actions">
-          <button
-            className="btn btn-secondary"
-            disabled={isSubmitting}
-            onClick={closeAndReset}
-            type="button"
-          >
-            Cancel
-          </button>
-          <button className="btn btn-primary" disabled={isSubmitting} type="submit">
-            <Plus aria-hidden="true" size={18} />
-            {isSubmitting ? 'Adding task…' : 'Add task'}
-          </button>
-        </div>
-      </form>
+      <TaskCreateDialogForm
+        dueDate={dueDate}
+        error={error}
+        errorId={errorId}
+        inputId={inputId}
+        isSubmitting={isSubmitting}
+        onCancel={closeAndReset}
+        onDueDateChange={setDueDate}
+        onSubmit={(event) => void handleSubmit(event)}
+        onTextChange={(value) => {
+          setText(value)
+          if (error) setError(null)
+        }}
+        text={text}
+      />
     </ModalDialog>
   )
 }
