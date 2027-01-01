@@ -267,37 +267,33 @@ describe('Workspace keyboard focus management', () => {
     expect(createButton).toHaveFocus()
   })
 
-  it('traps focus in the mobile list drawer and restores its trigger', async () => {
+  it('traps focus in the mobile list selector and restores its trigger', async () => {
     const user = userEvent.setup()
     render(<WorkspaceHarness />)
 
-    const openButton = screen.getByRole('button', { name: 'Open lists navigation' })
-    await user.click(openButton)
+    const changeListButton = screen.getByRole('button', { name: 'Change list' })
+    await user.click(changeListButton)
 
-    const drawer = screen.getByRole('dialog', { name: 'Workspace lists' })
-    const closeButton = within(drawer).getByRole('button', {
-      name: 'Close lists navigation',
+    const sheet = screen.getByRole('dialog', { name: 'Choose a list' })
+    const closeButton = within(sheet).getByRole('button', {
+      name: 'Close list selector',
     })
-    const lastAction = within(drawer).getByRole('button', { name: 'Delete Work' })
-
-    const shellHeader = document.querySelector(
-      '[data-workspace-shell] > header',
-    ) as HTMLElement
+    const createButton = within(sheet).getByRole('button', {
+      name: 'Create a new list',
+    })
 
     expect(closeButton).toHaveFocus()
-    expect(shellHeader.inert).toBe(true)
 
     await user.tab({ shift: true })
-    expect(lastAction).toHaveFocus()
+    expect(createButton).toHaveFocus()
 
     await user.tab()
     expect(closeButton).toHaveFocus()
 
     await user.keyboard('{Escape}')
     expect(
-      screen.queryByRole('dialog', { name: 'Workspace lists' }),
+      screen.queryByRole('dialog', { name: 'Choose a list' }),
     ).not.toBeInTheDocument()
-    expect(openButton).toHaveFocus()
-    expect(Boolean(shellHeader.inert)).toBe(false)
+    expect(changeListButton).toHaveFocus()
   })
 })

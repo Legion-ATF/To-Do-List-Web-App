@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import type {
   WorkspaceListActions,
@@ -6,6 +6,7 @@ import type {
   WorkspaceListsStatus,
 } from '../types'
 import { ListNavigation } from './ListNavigation'
+import { MobileListSwitcher } from './MobileListSwitcher'
 import { Sidebar } from './Sidebar'
 import { WorkspaceDialogs } from './WorkspaceDialogs'
 import { WorkspaceEmptyState } from './WorkspaceEmptyState'
@@ -143,8 +144,6 @@ export function WorkspaceShell({
   onRetryLoad,
   renderSelectedList,
 }: WorkspaceShellProps) {
-  const sidebarId = useId()
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const { isSigningOut, signOutError, signOut } = useSignOut(onSignOut)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -153,43 +152,39 @@ export function WorkspaceShell({
 
   const selectedList = lists.find((list) => list.id === selectedListId) ?? null
   const canCreate = Boolean(onCreateList) && listsStatus !== 'unavailable'
-  const closeMobileNav = useCallback(() => setIsMobileNavOpen(false), [])
+  const closeMobileNav = useCallback(() => {}, [])
   const { sharingList, requestSharing, closeSharing } = useSharingDialog(closeMobileNav)
 
   return (
     <div className="app-shell" data-workspace-shell>
       <WorkspaceHeader
-        isMobileNavOpen={isMobileNavOpen}
         isSigningOut={isSigningOut}
         onSignOut={() => void signOut()}
-        onToggleMobileNav={() => setIsMobileNavOpen((open) => !open)}
-        sidebarId={sidebarId}
         userEmail={userEmail}
       />
 
+      <MobileListSwitcher
+        canCreate={canCreate}
+        lists={lists}
+        onCreateRequest={() => setIsCreateOpen(true)}
+        onSelectList={onSelectList}
+        selectedListId={selectedListId}
+        status={listsStatus}
+      />
+
       <div className="workspace-frame">
-        <Sidebar
-          id={sidebarId}
-          isMobileOpen={isMobileNavOpen}
-          onCloseMobile={closeMobileNav}
-        >
+        <Sidebar id="workspace-lists" isMobileOpen={false} onCloseMobile={closeMobileNav}>
           <ListNavigation
             canCreate={canCreate}
             canManage={Boolean(onRenameList || onDeleteList)}
             errorMessage={listsErrorMessage}
             lists={lists}
-            onCreateRequest={() => {
-              setIsMobileNavOpen(false)
-              setIsCreateOpen(true)
-            }}
+            onCreateRequest={() => setIsCreateOpen(true)}
             onDeleteRequest={onDeleteList ? setDeletingList : undefined}
             onRenameRequest={onRenameList ? setRenamingList : undefined}
             onRetry={onRetryLoad}
             onShareRequest={userId ? requestSharing : undefined}
-            onSelectList={(listId) => {
-              onSelectList(listId)
-              setIsMobileNavOpen(false)
-            }}
+            onSelectList={onSelectList}
             selectedListId={selectedListId}
             status={listsStatus}
           />

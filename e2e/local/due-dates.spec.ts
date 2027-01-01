@@ -5,7 +5,8 @@ test('sets, persists and clears a due date', async ({ page }) => {
   await signUp(page)
   await createList(page, 'Errands')
 
-  await page.getByLabel('Due date (optional)').fill('2020-01-01')
+  await page.getByRole('button', { name: /Add a due date/ }).click()
+  await page.getByLabel('Due date').fill('2020-01-01')
   await addTask(page, 'Renew passport')
   await expect(page.getByText(/Overdue/)).toBeVisible()
 
