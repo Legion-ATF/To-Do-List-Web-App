@@ -32,6 +32,42 @@
     gap: 8px;
   }
 
+  .task-create-launcher {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 14px;
+  }
+
+  .task-create-trigger {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-inline: 16px;
+  }
+
+  @media (max-width: 639px) {
+    .task-panel {
+      padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    .task-create-launcher {
+      position: fixed;
+      z-index: 30;
+      right: 18px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      padding: 0;
+    }
+
+    .task-create-trigger {
+      min-height: 56px;
+      border-radius: 999px;
+      padding-inline: 20px;
+      box-shadow: var(--elevation);
+    }
+  }
+
   .task-create-row {
     display: flex;
     flex-wrap: wrap;
