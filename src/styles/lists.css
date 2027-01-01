@@ -130,4 +130,55 @@
       position: absolute;
     }
   }
+
+  /* Visual refinement: consistent rhythm, restrained depth and clearer states. */
+
+  .workspace-nav-heading {
+    padding: 0 4px 14px 10px;
+  }
+
+  .workspace-nav-title {
+    letter-spacing: -0.02em;
+  }
+
+  .workspace-list {
+    gap: 4px;
+  }
+
+  .workspace-list-item {
+    border-radius: 10px;
+    transition: background-color 140ms ease;
+  }
+
+  .workspace-list-item.is-selected {
+    background: var(--ink-soft);
+    box-shadow: inset 3px 0 0 var(--ink);
+  }
+
+  .workspace-list-select {
+    min-height: 46px;
+    padding-inline: 12px;
+  }
+
+  .workspace-list-item.is-selected .workspace-list-name {
+    color: var(--ink);
+  }
+
+  .workspace-list-count {
+    min-width: 26px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 76%, transparent);
+    padding: 2px 7px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .workspace-list-item.is-selected .workspace-list-count {
+    color: var(--ink);
+  }
+
+  .workspace-list-actions .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
 }

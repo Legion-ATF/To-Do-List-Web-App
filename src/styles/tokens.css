@@ -6,19 +6,19 @@
 :root {
   color-scheme: light;
 
-  --canvas: #f3f4f7;
+  --canvas: #f6f7fb;
   --surface: #ffffff;
-  --surface-sunken: #f3f4f7;
-  --surface-hover: #f0f2f8;
-  --rule: #e1e4eb;
-  --rule-strong: #7f8699;
+  --surface-sunken: #f1f3f8;
+  --surface-hover: #f4f6fb;
+  --rule: #e7eaf1;
+  --rule-strong: #8c95a8;
 
-  --text: #191d29;
-  --text-muted: #555d70;
+  --text: #182033;
+  --text-muted: #667085;
 
-  --ink: #2c45c4;
-  --ink-hover: #22379f;
-  --ink-soft: #e9edfc;
+  --ink: #3549b8;
+  --ink-hover: #293b9d;
+  --ink-soft: #eef1ff;
   --on-ink: #ffffff;
 
   --red: #b4232c;
@@ -30,8 +30,8 @@
   --green: #17663f;
   --green-soft: #e6f4ec;
 
-  --scrim: rgb(25 29 41 / 44%);
-  --elevation: 0 1px 2px rgb(25 29 41 / 8%), 0 16px 40px rgb(25 29 41 / 14%);
+  --scrim: rgb(16 24 40 / 48%);
+  --elevation: 0 2px 8px rgb(16 24 40 / 8%), 0 20px 48px rgb(16 24 40 / 16%);
 }
 
 /* A desk at night: surfaces get lighter as they come forward, ink turns pale. */
@@ -84,9 +84,9 @@
   --text-2xl: 2rem;
   --text-2xl--line-height: 1.15;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);

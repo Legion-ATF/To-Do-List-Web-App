@@ -89,13 +89,21 @@ describe('TaskPanel create, edit and completion workflows', () => {
     render(<TaskPanelHarness />)
 
     expect(screen.getByText('1 open task')).toBeVisible()
+    expect(screen.queryByLabelText('Task')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Add task' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a task description.')
+    const dialog = screen.getByRole('dialog', { name: 'Add a task' })
+    expect(within(dialog).getByLabelText('Task')).toBeVisible()
 
-    await user.type(screen.getByLabelText('Add a task'), 'Review pull request')
-    await user.click(screen.getByRole('button', { name: 'Add task' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Add task' }))
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Enter a task description.',
+    )
 
+    await user.type(within(dialog).getByLabelText('Task'), 'Review pull request')
+    await user.click(within(dialog).getByRole('button', { name: 'Add task' }))
+
+    expect(screen.queryByRole('dialog', { name: 'Add a task' })).not.toBeInTheDocument()
     expect(screen.getByText('Review pull request')).toBeVisible()
     expect(screen.getByText('2 open tasks')).toBeVisible()
     expect(screen.getByRole('status')).toHaveTextContent('Task added.')
@@ -272,9 +280,11 @@ describe('TaskPanel due dates', () => {
     const user = userEvent.setup()
     render(<TaskPanelHarness initialTasks={[]} />)
 
-    await user.type(screen.getByLabelText('Add a task'), 'File taxes')
-    await user.type(screen.getByLabelText('Due date (optional)'), '2000-01-01')
     await user.click(screen.getByRole('button', { name: 'Add task' }))
+    const dialog = screen.getByRole('dialog', { name: 'Add a task' })
+    await user.type(within(dialog).getByLabelText('Task'), 'File taxes')
+    await user.type(within(dialog).getByLabelText('Due date (optional)'), '2000-01-01')
+    await user.click(within(dialog).getByRole('button', { name: 'Add task' }))
     expect(screen.getByText(/Overdue/)).toBeVisible()
 
     await user.click(screen.getByRole('button', { name: 'Edit "File taxes"' }))

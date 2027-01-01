@@ -208,4 +208,57 @@
   to {
     opacity: 0.45;
   }
+
+  /* Visual refinement: consistent rhythm, restrained depth and clearer states. */
+
+  .btn {
+    min-height: 42px;
+    border-radius: 10px;
+    padding-inline: 15px;
+    letter-spacing: -0.01em;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      transform 140ms ease;
+  }
+
+  .btn-primary {
+    box-shadow: 0 1px 2px rgb(16 24 40 / 12%);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 3px 8px rgb(53 73 184 / 20%);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary {
+    border-color: var(--rule);
+    box-shadow: 0 1px 2px rgb(16 24 40 / 4%);
+  }
+
+  .field {
+    border-color: var(--rule-strong);
+    border-radius: 10px;
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      background-color 140ms ease;
+  }
+
+  .field:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent);
+    outline: none;
+  }
+
+  .icon-btn {
+    border-radius: 10px;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease;
+  }
 }
