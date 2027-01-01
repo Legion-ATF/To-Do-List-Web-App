@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useCallback, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { TaskMutationResult } from '../types'
 import { MAX_TASK_TEXT_LENGTH, validateTaskText } from '../validation'
@@ -103,13 +103,14 @@ function TaskCreateDialog({
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function closeAndReset() {
+  const closeAndReset = useCallback(() => {
     if (isSubmitting) return
+
     setText('')
     setDueDate('')
     setError(null)
     onClose()
-  }
+  }, [isSubmitting, onClose])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

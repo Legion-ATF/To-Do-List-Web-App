@@ -100,7 +100,13 @@ describe('TaskPanel create, edit and completion workflows', () => {
       'Enter a task description.',
     )
 
-    await user.type(within(dialog).getByLabelText('Task'), 'Review pull request')
+    const taskInput = within(dialog).getByLabelText('Task')
+
+    await user.type(taskInput, 'Review pull request')
+
+    expect(taskInput).toHaveValue('Review pull request')
+    expect(taskInput).toHaveFocus()
+
     await user.click(within(dialog).getByRole('button', { name: 'Add task' }))
 
     expect(screen.queryByRole('dialog', { name: 'Add a task' })).not.toBeInTheDocument()
