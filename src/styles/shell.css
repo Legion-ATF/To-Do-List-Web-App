@@ -159,4 +159,38 @@
       padding: 36px 32px 64px;
     }
   }
+
+  /* Visual refinement: consistent rhythm, restrained depth and clearer states. */
+
+  .workspace-main {
+    padding-top: 28px;
+  }
+
+  .workspace-content {
+    max-width: 880px;
+  }
+
+  .sheet {
+    border-color: var(--rule);
+    border-radius: 18px;
+    box-shadow: 0 1px 2px rgb(16 24 40 / 3%), 0 10px 28px rgb(16 24 40 / 4%);
+  }
+
+  @media (min-width: 768px) {
+    .workspace-main {
+      padding: 40px 40px 72px;
+    }
+
+    .workspace-sidebar--desktop {
+      padding: 28px 14px;
+      background: color-mix(in srgb, var(--canvas) 82%, var(--surface));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .workspace-main {
+      padding: 22px 14px 40px;
+    }
+  }
+
 }
