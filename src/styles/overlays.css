@@ -154,4 +154,59 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
+  /* Visual refinement: consistent rhythm, restrained depth and clearer states. */
+
+  .account-menu-popover {
+    border-color: var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--elevation);
+  }
+
+  .workspace-sidebar--drawer {
+    width: min(88vw, 360px);
+    padding: 12px 14px 24px;
+  }
+
+  .dialog-layer {
+    align-items: center;
+    padding: 16px;
+  }
+
+  .dialog-panel {
+    width: min(100%, 480px);
+    max-height: min(88vh, 720px);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 24px 72px rgb(16 24 40 / 24%);
+  }
+
+  .dialog-actions {
+    gap: 10px;
+    padding-top: 8px;
+  }
+
+  @media (max-width: 639px) {
+    .dialog-layer {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .dialog-panel {
+      width: 100%;
+      max-height: min(88vh, 720px);
+      border-radius: 22px 22px 0 0;
+      padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .dialog-actions .btn {
+      width: 100%;
+    }
+  }
+
 }
