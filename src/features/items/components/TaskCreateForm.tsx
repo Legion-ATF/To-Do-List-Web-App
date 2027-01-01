@@ -13,35 +13,35 @@ interface TaskCreateFormProps {
   onSuccessNotice: (message: string) => void
 }
 
-export function TaskCreateForm({
-  disabled = false,
+interface TaskCreateDialogProps extends Omit<TaskCreateFormProps, 'disabled'> {
+  isOpen: boolean
+  onClose: () => void
+}
+
+function TaskCreateDialog({
+  isOpen,
+  onClose,
   onCreateTask,
   onSuccessNotice,
-}: TaskCreateFormProps) {
+}: TaskCreateDialogProps) {
   const inputId = useId()
   const errorId = useId()
-  const [isOpen, setIsOpen] = useState(false)
   const [text, setText] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function openComposer() {
-    setError(null)
-    setIsOpen(true)
-  }
-
-  function closeComposer() {
+  function closeAndReset() {
     if (isSubmitting) return
-    setIsOpen(false)
     setText('')
     setDueDate('')
     setError(null)
+    onClose()
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting || disabled) return
+    if (isSubmitting) return
 
     const validation = validateTaskText(text)
     if (validation.error) {
@@ -59,7 +59,7 @@ export function TaskCreateForm({
       }
       setText('')
       setDueDate('')
-      setIsOpen(false)
+      onClose()
       onSuccessNotice('Task added.')
     } catch {
       setError('Unable to add task. Please try again.')
@@ -69,75 +69,90 @@ export function TaskCreateForm({
   }
 
   return (
+    <ModalDialog
+      description="Add a task to this list. A due date is optional."
+      isDismissDisabled={isSubmitting}
+      isOpen={isOpen}
+      onClose={closeAndReset}
+      title="Add a task"
+    >
+      <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+        <label className="field-label" htmlFor={inputId}>
+          Task
+        </label>
+        <input
+          aria-describedby={error ? errorId : undefined}
+          aria-invalid={Boolean(error)}
+          autoComplete="off"
+          className="field"
+          disabled={isSubmitting}
+          id={inputId}
+          maxLength={MAX_TASK_TEXT_LENGTH + 10}
+          onChange={(event) => {
+            setText(event.target.value)
+            if (error) setError(null)
+          }}
+          placeholder="What needs to be done?"
+          type="text"
+          value={text}
+        />
+        <DueDateField
+          disabled={isSubmitting}
+          label="Due date (optional)"
+          onChange={setDueDate}
+          value={dueDate}
+        />
+        {error && (
+          <Notice id={errorId} role="alert" tone="danger">
+            {error}
+          </Notice>
+        )}
+        <div className="dialog-actions">
+          <button
+            className="btn btn-secondary"
+            disabled={isSubmitting}
+            onClick={closeAndReset}
+            type="button"
+          >
+            Cancel
+          </button>
+          <button className="btn btn-primary" disabled={isSubmitting} type="submit">
+            <Plus aria-hidden="true" size={18} />
+            {isSubmitting ? 'Adding task…' : 'Add task'}
+          </button>
+        </div>
+      </form>
+    </ModalDialog>
+  )
+}
+
+export function TaskCreateForm({
+  disabled = false,
+  onCreateTask,
+  onSuccessNotice,
+}: TaskCreateFormProps) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
     <>
       <div className="task-create-launcher">
         <button
           aria-haspopup="dialog"
           className="task-create-trigger btn btn-primary"
           disabled={disabled}
-          onClick={openComposer}
+          onClick={() => setIsOpen(true)}
           type="button"
         >
           <Plus aria-hidden="true" size={20} />
           Add task
         </button>
       </div>
-
-      <ModalDialog
-        description="Add a task to this list. A due date is optional."
-        isDismissDisabled={isSubmitting}
+      <TaskCreateDialog
         isOpen={isOpen}
-        onClose={closeComposer}
-        title="Add a task"
-      >
-        <form className="task-create-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
-          <label className="field-label" htmlFor={inputId}>
-            Task
-          </label>
-          <input
-            aria-describedby={error ? errorId : undefined}
-            aria-invalid={Boolean(error)}
-            autoComplete="off"
-            autoFocus
-            className="field"
-            disabled={disabled || isSubmitting}
-            id={inputId}
-            maxLength={MAX_TASK_TEXT_LENGTH + 10}
-            onChange={(event) => {
-              setText(event.target.value)
-              if (error) setError(null)
-            }}
-            placeholder="What needs to be done?"
-            type="text"
-            value={text}
-          />
-          <DueDateField
-            disabled={disabled || isSubmitting}
-            label="Due date (optional)"
-            onChange={setDueDate}
-            value={dueDate}
-          />
-          {error && (
-            <Notice id={errorId} role="alert" tone="danger">
-              {error}
-            </Notice>
-          )}
-          <div className="dialog-actions">
-            <button
-              className="btn btn-secondary"
-              disabled={isSubmitting}
-              onClick={closeComposer}
-              type="button"
-            >
-              Cancel
-            </button>
-            <button className="btn btn-primary" disabled={disabled || isSubmitting} type="submit">
-              <Plus aria-hidden="true" size={18} />
-              {isSubmitting ? 'Adding task…' : 'Add task'}
-            </button>
-          </div>
-        </form>
-      </ModalDialog>
+        onClose={() => setIsOpen(false)}
+        onCreateTask={onCreateTask}
+        onSuccessNotice={onSuccessNotice}
+      />
     </>
   )
 }
