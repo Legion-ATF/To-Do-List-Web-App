@@ -22,9 +22,12 @@ export async function createList(page: Page, name: string) {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
 }
 
-export async function addTask(page: Page, text: string) {
-  await page.getByLabel('Add a task').fill(text)
+export async function addTask(page: Page, text: string, dueDate?: string) {
   await page.getByRole('button', { name: 'Add task' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add a task' })
+  await dialog.getByLabel('Task').fill(text)
+  if (dueDate) await dialog.getByLabel('Due date (optional)').fill(dueDate)
+  await dialog.getByRole('button', { name: 'Add task' }).click()
   await expect(
     page.getByRole('checkbox', { name: new RegExp(`"${text}"`) }),
   ).toBeVisible()
